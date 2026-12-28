@@ -1,0 +1,64 @@
+{
+  "name": "bugsense-ai",
+  "displayName": "BugSense AI — Live Bug Capture",
+  "description": "Run JavaScript code in VS Code with embedded BugSense SDK auto-capture, AI triage, and developer auto-assignment.",
+  "version": "1.0.0",
+  "publisher": "bugsense-ai",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Debuggers",
+    "Testing",
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "bugsense.runActiveFile",
+        "title": "BugSense AI: Run Active JS File (Live Bug Capture)",
+        "icon": "$(play)"
+      },
+      {
+        "command": "bugsense.configureKey",
+        "title": "BugSense AI: Set SDK API Key"
+      },
+      {
+        "command": "bugsense.configureUrl",
+        "title": "BugSense AI: Set Backend API URL"
+      },
+      {
+        "command": "bugsense.createDemoFile",
+        "title": "BugSense AI: Create Sample Buggy File for Demo"
+      },
+      {
+        "command": "bugsense.clearKey",
+        "title": "BugSense AI: Clear Stored SDK API Key"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "bugsense.runActiveFile",
+          "when": "resourceLangId == javascript",
+          "group": "navigation"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "BugSense AI",
+      "properties": {
+        "bugsense.apiUrl": {
+          "type": "string",
+          "default": "http://localhost:5000",
+          "description": "Base URL of the BugSense AI backend server."
+        }
+      }
+    }
+  }
+}

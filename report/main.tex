@@ -1,0 +1,1456 @@
+\documentclass[12pt,a4paper,oneside]{report}
+
+% ============================================================================
+% PACKAGES
+% ============================================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage[a4paper, top=1in, bottom=1in, left=1.25in, right=1in]{geometry}
+\usepackage{setspace}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, calc, backgrounds}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+% ============================================================================
+% TYPOGRAPHY, HEADERS, FOOTERS & LISTINGS
+% ============================================================================
+\captionsetup{font=small, labelfont=bf}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\headheight}{15pt}
+\tolerance=1500
+\setlength{\emergencystretch}{3em}
+
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries}
+  {\MakeUppercase{\chaptertitlename}\ \thechapter}
+  {14pt}
+  {\centering\Large\MakeUppercase}
+\titlespacing*{\chapter}{0pt}{-10pt}{20pt}
+
+\titleformat{\section}
+  {\normalfont\large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}
+  {\normalfont\normalsize\bfseries}{\thesubsection}{1em}{}
+
+% Page style for main matter (Chapters, References, Appendices)
+\fancypagestyle{mainstyle}{
+  \fancyhf{}
+  \fancyhead[L]{BugSense AI}
+  \fancyhead[R]{\nouppercase{\leftmark}}
+  \fancyfoot[L]{Dept. of CSE, AJIET}
+  \fancyfoot[C]{2026--27}
+  \fancyfoot[R]{\thepage}
+  \renewcommand{\headrulewidth}{0.4pt}
+  \renewcommand{\footrulewidth}{0.4pt}
+}
+
+% First page of each chapter uses the same running header and footer (matching reference PDF)
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyhead[L]{BugSense AI}
+  \fancyhead[R]{\nouppercase{\leftmark}}
+  \fancyfoot[L]{Dept. of CSE, AJIET}
+  \fancyfoot[C]{2026--27}
+  \fancyfoot[R]{\thepage}
+  \renewcommand{\headrulewidth}{0.4pt}
+  \renewcommand{\footrulewidth}{0.4pt}
+}
+
+% Front-matter page style (Roman page number centered at bottom, no header)
+\fancypagestyle{frontstyle}{
+  \fancyhf{}
+  \fancyfoot[C]{\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\footrulewidth}{0pt}
+}
+
+\renewcommand{\chaptermark}[1]{\markboth{\MakeUppercase{#1}}{}}
+
+% Listings style matching framed boxes in the reference report
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  frame=single,
+  breaklines=true,
+  breakatwhitespace=false,
+  showstringspaces=false,
+  columns=flexible,
+  aboveskip=10pt,
+  belowskip=4pt,
+  xleftmargin=4pt,
+  xrightmargin=4pt
+}
+
+% Algorithm box environment matching Algorithm 3.1 / 3.2 style
+\newcounter{algocounter}[chapter]
+\renewcommand{\thealgocounter}{\thechapter.\arabic{algocounter}}
+\newenvironment{algobox}[1]{%
+  \refstepcounter{algocounter}%
+  \par\vspace{8pt}\noindent
+  \begin{minipage}{\textwidth}
+  \hrule height 1pt\vspace{3pt}
+  \noindent\textbf{Algorithm \thealgocounter\ #1}\vspace{3pt}
+  \hrule height 0.5pt\vspace{5pt}
+  \small
+}{%
+  \vspace{5pt}\hrule height 1pt
+  \end{minipage}\par\vspace{8pt}
+}
+
+% Custom column types for wrapping tables
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+% ============================================================================
+% DOCUMENT START
+% ============================================================================
+\begin{document}
+
+% ----------------------------------------------------------------------------
+% TITLE PAGE (Unnumbered, Outer Frame matching Page 1)
+% ----------------------------------------------------------------------------
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture, overlay]
+  \draw[line width=1.6pt]
+    ($(current page.north west)+(1.1cm,-1.1cm)$)
+    rectangle
+    ($(current page.south east)+(-1.1cm,1.1cm)$);
+\end{tikzpicture}
+
+\begin{center}
+  {\Large\bfseries VISVESVARAYA TECHNOLOGICAL UNIVERSITY}\\[4pt]
+  {\small Jnana Sangama, Belagavi - 590018}\\[10pt]
+
+  \IfFileExists{vtu_logo.png}{%
+    \includegraphics[width=2.5cm]{vtu_logo.png}%
+  }{%
+    \fbox{\parbox[c][2.1cm][c]{2.5cm}{\centering\scriptsize VTU Logo\\(vtu\_logo.png)}}%
+  }\\[12pt]
+
+  {\large Mini Project Report}\\[4pt]
+  {\small on}\\[6pt]
+  {\normalsize\bfseries ``BUGSENSE AI: REAL-TIME SEMANTIC ERROR DEDUPLICATION,}\\
+  {\normalsize\bfseries LOCAL LLM TRIAGE, AND ROLE-BASED BUG TRACKING PLATFORM''}\\[12pt]
+
+  {\small\itshape\bfseries Submitted in partial fulfillment of the requirements for}\\[2pt]
+  {\small\itshape\bfseries the award of the degree of}\\[8pt]
+
+  {\large\bfseries BACHELOR OF ENGINEERING}\\[4pt]
+  {\small in}\\[4pt]
+  {\small COMPUTER SCIENCE AND ENGINEERING}\\[6pt]
+  {\small\itshape by}\\[8pt]
+
+  \begin{tabular}{ll}
+    \textbf{Name} & \textbf{USN} \\[2pt]
+    VIKYATH KUMAR & 4JK24CS143 \\
+    SHREESHA & 4JK24CS127 \\
+    VIKKI CHAVAN & 4JK24CS142 \\
+  \end{tabular}\\[16pt]
+
+  {\small\bfseries Under the guidance of}\\[3pt]
+  {\small\bfseries \mbox{Mr. VijayKumar Dhudnikar}}\\[2pt]
+  {\small\bfseries Assistant Professor}\\[2pt]
+  {\small\bfseries Department of Computer Science and Engineering}\\[12pt]
+
+  \IfFileExists{ajiet_logo.png}{%
+    \includegraphics[width=2.2cm]{ajiet_logo.png}%
+  }{%
+    \fbox{\parbox[c][1.9cm][c]{2.2cm}{\centering\scriptsize AJIET Logo\\(ajiet\_logo.png)}}%
+  }\\[8pt]
+
+  {\small\bfseries DEPARTMENT OF COMPUTER SCIENCE AND ENGINEERING}\\[2pt]
+  \IfFileExists{ajiet_header.png}{%
+    \includegraphics[width=13.4cm]{ajiet_header.png}%
+  }{%
+    {\normalsize\bfseries A. J. INSTITUTE OF ENGINEERING AND TECHNOLOGY}\\
+    {\footnotesize (A Unit of Laxmi Memorial Education Trust\textsuperscript{\textregistered})}\\
+    {\scriptsize Approved by AICTE New Delhi, Affiliated to VTU Belagavi, Recognised by Govt. of Karnataka}\\
+    {\scriptsize NH-66, Kottara Chowki, Mangaluru - 575006, D. K. District, Karnataka, INDIA}\\
+    {\scriptsize\bfseries ACCREDITED BY NAAC \& NBA (BE: CV, CSE, ECE, ISE, ME)}%
+  }\\[6pt]
+  {\small\bfseries 2026-27}
+\end{center}
+\end{titlepage}
+
+% ----------------------------------------------------------------------------
+% CERTIFICATE (Unnumbered)
+% ----------------------------------------------------------------------------
+\clearpage
+\thispagestyle{empty}
+\begin{center}
+  \IfFileExists{ajiet_header.png}{%
+    \includegraphics[width=13.8cm]{ajiet_header.png}%
+  }{%
+    {\normalsize\bfseries A. J. INSTITUTE OF ENGINEERING AND TECHNOLOGY}\\
+    {\footnotesize (A Unit of Laxmi Memorial Education Trust\textsuperscript{\textregistered})}\\
+    {\scriptsize Approved by AICTE New Delhi, Affiliated to VTU Belagavi, Recognised by Govt. of Karnataka}\\
+    {\scriptsize NH-66, Kottara Chowki, Mangaluru - 575006, D. K. District, Karnataka, INDIA}\\
+    {\scriptsize\bfseries ACCREDITED BY NAAC \& NBA (BE: CV, CSE, ECE, ISE, ME)}%
+  }\\[16pt]
+
+  {\normalsize\bfseries Department of Computer Science and Engineering}\\[16pt]
+
+  \IfFileExists{ajiet_logo.png}{%
+    \includegraphics[width=2.3cm]{ajiet_logo.png}%
+  }{%
+    \fbox{\parbox[c][2.0cm][c]{2.3cm}{\centering\scriptsize AJIET Logo}}%
+  }\\[16pt]
+
+  {\normalsize\bfseries CERTIFICATE}
+\end{center}
+
+\vspace{8pt}
+\onehalfspacing
+\noindent
+This is to certify that the Project entitled \textbf{``BugSense AI: Real-Time Semantic Error Deduplication, Local LLM Triage, and Role-Based Bug Tracking Platform''} is a bonafide work carried out by \textbf{Vikyath Kumar (4JK24CS143)}, \textbf{Shreesha (4JK24CS127)} and \textbf{Vikki Chavan (4JK24CS142)}, of $5^{th}$ semester Computer Science and Engineering, in partial fulfillment for the award of the degree of \textbf{Bachelor of Engineering} in \textbf{Computer Science \& Engineering} of the \textbf{Visvesvaraya Technological University, Belagavi} during the academic year 2026--2027. It is certified that all the suggestions and corrections indicated for the internal assessment have been incorporated in the report deposited in the department library. The project report has been approved as it satisfies the requirements for the project work prescribed for the said degree.
+
+\vspace{48pt}
+\singlespacing
+\begin{center}
+\small
+\begin{tabular}{@{}p{5.0cm} @{\hspace{0.5cm}} p{5.0cm} @{\hspace{0.5cm}} p{3.8cm}@{}}
+  \centering\textbf{Signature of Guide} & \centering\textbf{Signature of Coordinator} & \centering\textbf{Signature of HOD} \tabularnewline[32pt]
+  \hrulefill & \hrulefill & \hrulefill \tabularnewline[4pt]
+  \centering\mbox{\textbf{Mr. VijayKumar Dhudnikar}} \newline \textbf{Assistant Professor} \newline \textbf{Dept. of CSE} &
+  \centering\mbox{\textbf{Mr. VijayKumar Dhudnikar}} \newline \textbf{Assistant Professor} \newline \textbf{Dept. of CSE} &
+  \centering\textbf{Dr. Antony P J} \newline \textbf{Vice Principal} \newline \textbf{Professor \& HOD} \newline \textbf{Dept. of CSE} \newline \textbf{AJIET, Mangaluru} \tabularnewline
+\end{tabular}
+\end{center}
+
+% ----------------------------------------------------------------------------
+% DECLARATION (Unnumbered)
+% ----------------------------------------------------------------------------
+\clearpage
+\thispagestyle{empty}
+\begin{center}
+  \IfFileExists{ajiet_header.png}{%
+    \includegraphics[width=13.8cm]{ajiet_header.png}%
+  }{%
+    {\normalsize\bfseries A. J. INSTITUTE OF ENGINEERING AND TECHNOLOGY}\\
+    {\footnotesize (A Unit of Laxmi Memorial Education Trust\textsuperscript{\textregistered})}\\
+    {\scriptsize Approved by AICTE New Delhi, Affiliated to VTU Belagavi, Recognised by Govt. of Karnataka}\\
+    {\scriptsize NH-66, Kottara Chowki, Mangaluru - 575006, D. K. District, Karnataka, INDIA}\\
+    {\scriptsize\bfseries ACCREDITED BY NAAC \& NBA (BE: CV, CSE, ECE, ISE, ME)}%
+  }\\[16pt]
+
+  {\normalsize\bfseries Department of Computer Science and Engineering}\\[16pt]
+
+  \IfFileExists{ajiet_logo.png}{%
+    \includegraphics[width=2.3cm]{ajiet_logo.png}%
+  }{%
+    \fbox{\parbox[c][2.0cm][c]{2.3cm}{\centering\scriptsize AJIET Logo}}%
+  }\\[16pt]
+
+  {\normalsize\bfseries DECLARATION}
+\end{center}
+
+\vspace{8pt}
+\onehalfspacing
+\noindent
+We declare that this project report titled \textbf{``BugSense AI: Real-Time Semantic Error Deduplication, Local LLM Triage, and Role-Based Bug Tracking Platform''} submitted in partial fulfillment of the degree of Bachelor of Engineering in \textit{Computer Science and Engineering} is a record of original work carried out by us under the supervision of \textbf{Mr. VijayKumar Dhudnikar, Assistant Professor}, and has not formed the basis for the award of any other degree, in this or any other institution or university. In keeping with the ethical practice in reporting scientific information, due acknowledgements have been made wherever the findings of others have been cited.
+
+\vspace{28pt}
+\singlespacing
+\begin{center}
+\begin{tabular}{ll p{1.5cm} p{4.2cm}}
+  & \textbf{Name with USN} & & \textbf{Signature with Date} \\[10pt]
+  1. & VIKYATH KUMAR (4JK24CS143) & & \hrulefill \\[12pt]
+  2. & SHREESHA (4JK24CS127) & & \hrulefill \\[12pt]
+  3. & VIKKI CHAVAN (4JK24CS142) & & \hrulefill \\
+\end{tabular}
+\end{center}
+
+% ----------------------------------------------------------------------------
+% FRONT MATTER (Roman numerals i, ii, iii...)
+% ----------------------------------------------------------------------------
+\clearpage
+\pagenumbering{roman}
+\pagestyle{frontstyle}
+\onehalfspacing
+
+% ACKNOWLEDGEMENT
+\begin{center}
+  {\Large\bfseries ACKNOWLEDGEMENT}
+\end{center}
+\vspace{10pt}
+\addcontentsline{toc}{chapter}{ACKNOWLEDGEMENT}
+
+It is our pleasure to express our heartfelt thanks to our Project Guide and Mini Project Coordinator, \textbf{Mr. VijayKumar Dhudnikar, Assistant Professor, Department of Computer Science and Engineering}, for his supervision, guidance, timely reviews, and valuable feedback, which enabled us to understand and develop this project.
+
+We are indebted to \textbf{Dr. Antony P J, Vice Principal and Head of Department, Computer Science and Engineering}, and \textbf{Dr. Ashok Kumar T, Principal}, for their advice and suggestions at various stages of the work. We also extend our thanks to \textbf{Dr. A.J. Shetty, Hon'ble President of Laxmi Memorial Education Trust\textsuperscript{\textregistered}}, \textbf{Mr. Prashanth Shetty, Vice-President}, and \textbf{Dr. T. Jayaprakash Rao, Campus Director} for providing us with a good learning environment, library and laboratory facilities.
+
+Lastly, we take this opportunity to offer our regards to all of those who have supported us directly or indirectly in the successful completion of this project work.
+
+\vspace{24pt}
+\begin{flushright}
+\singlespacing
+\begin{tabular}{ll}
+  \textbf{Name} & \textbf{USN} \\[4pt]
+  VIKYATH KUMAR & 4JK24CS143 \\
+  SHREESHA & 4JK24CS127 \\
+  VIKKI CHAVAN & 4JK24CS142 \\
+\end{tabular}
+\end{flushright}
+
+% ABSTRACT
+\clearpage
+\onehalfspacing
+\begin{center}
+  {\Large\bfseries ABSTRACT}
+\end{center}
+\vspace{10pt}
+\addcontentsline{toc}{chapter}{ABSTRACT}
+
+Modern web applications and microservices emit high volumes of runtime exceptions across development, staging, and production environments. Traditional bug tracking systems rely heavily on manual issue filing, keyword-based duplicate searches, and manual developer triage, which introduces delayed response times, duplicate tickets caused by minor stack-trace variations, and unguided hand-offs between developers and quality assurance (QA) engineers. Existing cloud error-monitoring tools automate ingestion but often send proprietary stack traces to external language-model endpoints and lack stage-aware role isolation.
+
+This report presents \textbf{BugSense AI}, an integrated MERN-stack error intelligence and bug-tracking platform that combines automated runtime error capture, local semantic deduplication, local large language model (LLM) triage, real-time Kanban synchronization, and strict role-based workflow governance. Incoming exceptions captured via an Express middleware SDK or an installable Visual Studio Code extension are converted into 384-dimensional normalized vector embeddings using \texttt{Xenova/all-MiniLM-L6-v2} after stripping framework boilerplate frames. Candidate issues exceeding a cosine similarity threshold of $0.80$ against active tickets are deduplicated automatically. Novel errors are triaged locally through Ollama (\texttt{llama3.2:latest}) into structured titles, descriptions, severities, root causes, debugging steps, and technical tags, with deterministic fallback guarantees when the LLM is slow or unavailable.
+
+Issues are persisted in MongoDB, broadcast selectively over JWT-authenticated Socket.IO rooms, and routed automatically across \textit{Open}, \textit{In Progress}, \textit{Testing}, and \textit{Resolved} stages. Strict role-based access control ensures that Developers and Testers view only issues assigned to them, Admins retain full visibility and exclusive SDK-key management in the Profile Dashboard, and bugs failing QA verification in \textit{Testing} are blocked from resolution and routed back to Developers. Experimental verification across simulated enterprise workloads and a 2,350-line Node.js test harness confirms sub-4-second warm LLM triage, effective separation of boilerplate Express stack traces (reducing false similarity from $0.8410$ to $0.2859$), and full enforcement of RBAC and QA gates.
+
+\vspace{6pt}
+\noindent\textbf{Keywords:} Bug tracking, semantic deduplication, dense vector embeddings, local large language model, Ollama, MERN stack, role-based access control, VS Code extension.
+
+% CONTENTS, LIST OF FIGURES, LIST OF TABLES, LIST OF ABBREVIATIONS
+\clearpage
+\singlespacing
+\renewcommand{\contentsname}{CONTENTS}
+\tableofcontents
+
+\clearpage
+\renewcommand{\listfigurename}{LIST OF FIGURES}
+\listoffigures
+\addcontentsline{toc}{chapter}{LIST OF FIGURES}
+
+\clearpage
+\renewcommand{\listtablename}{LIST OF TABLES}
+\listoftables
+\addcontentsline{toc}{chapter}{LIST OF TABLES}
+
+\clearpage
+\begin{center}
+  {\Large\bfseries LIST OF ABBREVIATIONS}
+\end{center}
+\vspace{8pt}
+\addcontentsline{toc}{chapter}{LIST OF ABBREVIATIONS}
+
+\begin{center}
+\begin{tabular}{ll}
+  \toprule
+  \textbf{Abbreviation} & \textbf{Expansion} \\
+  \midrule
+  AI & Artificial Intelligence \\
+  API & Application Programming Interface \\
+  CORS & Cross-Origin Resource Sharing \\
+  CRUD & Create, Read, Update, Delete \\
+  DFD & Data Flow Diagram \\
+  ER & Entity-Relationship \\
+  HTTP & Hypertext Transfer Protocol \\
+  IDE & Integrated Development Environment \\
+  JSON & JavaScript Object Notation \\
+  JWT & JSON Web Token \\
+  LLM & Large Language Model \\
+  MERN & MongoDB, Express, React, Node.js \\
+  NLP & Natural Language Processing \\
+  ODM & Object Data Modeling \\
+  QA & Quality Assurance \\
+  RBAC & Role-Based Access Control \\
+  REST & Representational State Transfer \\
+  SDK & Software Development Kit \\
+  UI & User Interface \\
+  VSIX & Visual Studio Code Extension Package \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+% ============================================================================
+% CHAPTER 1: INTRODUCTION
+% ============================================================================
+\clearpage
+\pagenumbering{arabic}
+\pagestyle{mainstyle}
+\onehalfspacing
+
+\chapter{INTRODUCTION}
+
+\section{Background}
+
+\subsection{Issue Tracking and Runtime Error Capture}
+Software engineering teams depend on issue trackers to record defects, assign ownership, monitor remediation progress, and verify fixes before release. In conventional workflows, a tester or developer observes a failure in an application log or browser console, manually copies the stack trace, writes a summary, assigns a severity label, and opens a ticket on a Kanban board. When multiple users or automated test runs encounter the same underlying defect, teams frequently create redundant tickets because manual reporting lacks awareness of previously reported failures.
+
+Runtime error-capture SDKs bridge this gap by hooking into application error middleware and process-level exception handlers such as Node.js \texttt{uncaughtException} and \texttt{unhandledRejection}. By forwarding structured error telemetry directly from the running runtime or the developer's Integrated Development Environment (IDE), bug tracking transitions from manual transcription to live, event-driven ingestion.
+
+\subsection{Semantic Embeddings and Duplicate Detection}
+Exact string matching and regular-expression hashing fail when two occurrences of the same bug differ in memory addresses, timestamps, user identifiers, or minor stack frame offsets. Conversely, naive full-stack text comparison can falsely conflate distinct bugs in web frameworks such as Express.js when boilerplate framework frames dominate the stack trace.
+
+Compact sentence-transformer models such as \texttt{all-MiniLM-L6-v2} map error descriptions and stack-trace cores into dense 384-dimensional L2-normalized vectors \cite{reimers2019}. Measuring cosine similarity over these vectors enables semantic deduplication: errors describing the same root failure cluster closely together regardless of superficial lexical differences, whereas distinct failure modes remain separable.
+
+\subsection{Local Large Language Models in Automated Triage}
+Large Language Models (LLMs) excel at synthesizing unstructured stack traces into concise bug titles, likely root causes, severity ratings, and actionable debugging steps. However, transmitting proprietary source snippets and production stack traces to third-party cloud APIs introduces privacy, cost, and latency concerns. Local inference engines such as Ollama enable quantized models like \texttt{llama3.2:latest} to run directly on a developer workstation or private server with structured JSON output constraints \cite{ollama2024}. Pairing local LLM inference with bounded timeouts and deterministic fallbacks ensures that issue ingestion remains reliable even when the model is slow or offline.
+
+\section{Motivation}
+Software projects built by student and industry teams routinely suffer from fragmented debugging and verification workflows. The following practical observations motivated the design of BugSense AI:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{High manual triage overhead:} Copying raw stack traces, guessing root causes, and formatting debugging steps wastes engineering time during active development and live testing.
+  \item \textbf{Duplicate ticket noise:} Repeated crashes from the same unpatched route or function clutter Kanban boards unless semantic deduplication filters active duplicates before ticket creation.
+  \item \textbf{Privacy and IDE disconnect:} Developers reproduce and debug failures inside Visual Studio Code, yet traditional trackers require leaving the editor and exposing stack traces to external cloud services.
+  \item \textbf{Weak role boundaries and premature resolution:} Without stage-based routing and role checks, developers may mark their own unverified fixes as resolved, or team members may view unrelated tickets and sensitive project SDK keys.
+\end{itemize}
+
+\section{Problem Statement}
+Conventional bug trackers lack automated semantic deduplication, privacy-preserving local AI triage, IDE-integrated live error capture, and stage-enforced role accountability. Teams face duplicate tickets from recurring runtime crashes, slow manual root-cause analysis, exposure of sensitive project ingestion keys on shared dashboards, and premature closure of unverified defects. A unified platform is required that captures real-time exceptions from both Express applications and VS Code, deduplicates active issues using 384-dimensional embeddings, triages novel errors locally with an LLM, enforces strict Admin/Developer/Tester visibility and approval gates, and synchronizes state live across connected clients.
+
+\section{Objectives}
+The primary objectives of the project are:
+\begin{enumerate}[label=\textbf{O\arabic*.}, leftmargin=2.2em]
+  \item To design and implement a MERN-stack backend with Mongoose schemas (\texttt{User}, \texttt{Project}, \texttt{Issue}), JWT authentication, and role-based access control (RBAC).
+  \item To build a local semantic duplicate detector using \texttt{@xenova/\allowbreak transformers} (\texttt{Xenova/\allowbreak all-MiniLM-L6-v2}) with framework-frame stripping and cosine similarity thresholding ($>0.80$).
+  \item To integrate local Ollama (\texttt{llama3.2:latest}) inference for structured JSON bug triage and Testing-phase QA verification with bounded-timeout fallbacks.
+  \item To create a zero-dependency BugSense SDK and an installable VS Code extension (\texttt{.vsix}) that prompts for the SDK key, executes JavaScript files with preload error hooks, and streams live bugs to the dashboard.
+  \item To build a real-time React and Tailwind CSS Kanban console with Socket.IO scoped rooms, per-assignee visibility isolation, Admin-only SDK key management, and a QA verification gate that routes unsolved bugs back to Developers.
+\end{enumerate}
+
+\section{Scope and Limitations of the Work}
+The scope covers the Node.js/Express REST API, MongoDB Atlas persistence, JWT and \texttt{bcryptjs} authentication, local embedding generation, Ollama-based triage and QA verification, the \texttt{bugsense-sdk.js} middleware, the \texttt{bugsense-ai} VS Code extension, the React/Vite dashboard, and a 2,350-line Node.js enterprise simulation harness for demonstration. Multi-language runtime hooks beyond JavaScript/Node.js (such as Python or Java agents), horizontal vector-database indexing (such as MongoDB Atlas Vector Search or pgvector), and automated container deployment pipelines are outside the current scope and are discussed under future work in Chapter~5.
+
+\section{Organization of the Report}
+Chapter~1 introduces the background, motivation, problem statement, objectives, and scope of BugSense AI. Chapter~2 reviews existing bug trackers, error-monitoring tools, embedding models, and local LLM architectures, and identifies the research gap. Chapter~3 presents the system requirements, architecture, data design, algorithms, interfaces, and implementation details. Chapter~4 details the experimental setup, verification test cases, measured performance observations, and limitations. Chapter~5 summarizes the conclusions, key contributions, and future scope, followed by References and Appendices~A--C.
+
+% ============================================================================
+% CHAPTER 2: LITERATURE SURVEY
+% ============================================================================
+\chapter{LITERATURE SURVEY}
+
+This chapter surveys the tools, algorithms, and architectural patterns underpinning BugSense AI. Section~2.1 reviews the relevant domains and technologies, and Section~2.2 summarizes the findings in Table~\ref{tab:lit_summary} and states the research gap.
+
+\section{Existing System}
+
+\subsection{Traditional Issue Trackers}
+Platforms such as Jira, GitHub Issues, and Bugzilla provide Kanban boards, issue life cycles, comments, and role permissions \cite{atlassian2024}. While mature for sprint planning, they rely primarily on human-authored titles and descriptions. Duplicate detection, where offered, depends on lexical keyword matching, which struggles when error messages are embedded inside verbose runtime stack traces.
+
+\subsection{Automated Error Monitoring SDKs}
+Error-tracking services such as Sentry and Rollbar capture unhandled exceptions via language-specific SDKs and group recurring events using stack-frame fingerprinting \cite{sentry2024}. Exact frame fingerprinting is fast but brittle: changing a single wrapper function, line number, or middleware order produces a different fingerprint and splits identical root causes into separate alerts.
+
+\subsection{Dense Text Embeddings and Cosine Similarity}
+Reimers and Gurevych introduced Sentence-BERT, demonstrating that Siamese transformer networks produce semantically meaningful sentence embeddings suitable for fast cosine similarity comparison \cite{reimers2019}. Compact distilled models such as \texttt{all-MiniLM-L6-v2} generate 384-dimensional vectors that run efficiently in Node.js through ONNX Runtime and \texttt{Transformers.js} without requiring a dedicated GPU server \cite{xenova2024}.
+
+\subsection{Local LLM Inference with Ollama}
+Recent open-weight models such as Meta Llama~3.2 allow instruction-tuned reasoning in 3B-parameter footprints suitable for consumer hardware \cite{touvron2024}. Ollama exposes a local REST endpoint (\texttt{/api/generate}) supporting constrained JSON-format output and configurable \texttt{keep\_alive} memory caching \cite{ollama2024}. Using a local LLM prevents proprietary source code and stack traces from leaving the host network.
+
+\subsection{Real-Time WebSockets and IDE Extensions}
+Socket.IO provides bidirectional, room-scoped WebSocket communication with automatic HTTP long-polling fallback \cite{socketio2024}. Meanwhile, the Visual Studio Code Extension API provides \texttt{SecretStorage} for encrypted credential persistence, child-process execution hooks, and editor title actions, allowing error capture directly inside the developer's IDE \cite{vscode2024}.
+
+\subsection{Supporting MERN Technologies}
+MongoDB with Mongoose ODM provides flexible schema validation for nested issue comments and fixed-length 384-dimensional embedding arrays \cite{mongodb2024,mongoose2024}. Express.js powers the REST layer with JWT (\texttt{jsonwebtoken}) and \texttt{bcryptjs} security \cite{express2024,rfc7519}, while React, Vite, and Tailwind CSS deliver a responsive single-page dashboard \cite{react2024,tailwind2024}.
+
+\subsection{Limitations of the Existing Approaches}
+\begin{itemize}[leftmargin=1.5em]
+  \item Traditional trackers require manual error entry and do not perform semantic vector deduplication on stack traces.
+  \item Cloud monitoring SDKs transmit internal stack traces externally and rely on brittle exact-frame hashes rather than semantic similarity.
+  \item Generic Kanban boards broadcast project updates broadly or lack strict stage-based routing between Developers and Testers.
+  \item Existing workflows rarely enforce an automated QA gate that blocks premature resolution and returns failing bugs to Developers.
+\end{itemize}
+
+\section{Review Summary}
+
+Table~\ref{tab:lit_summary} summarizes the reviewed literature and technologies and maps each contribution to its role in BugSense AI.
+
+\begin{table}[H]
+  \centering
+  \caption{Summary of related work and its relevance to BugSense AI}
+  \label{tab:lit_summary}
+  \small
+  \begin{tabular}{L{3.2cm} L{4.6cm} L{5.4cm}}
+    \toprule
+    \textbf{Work / System} & \textbf{Contribution} & \textbf{Used in BugSense AI for} \\
+    \midrule
+    Reimers \& Gurevych \cite{reimers2019} & Sentence-BERT dense embeddings & Semantic similarity of bug texts and error traces \\
+    Transformers.js \cite{xenova2024} & In-process ONNX inference in Node.js & Generating 384-d \texttt{all-MiniLM-L6-v2} vectors locally \\
+    Sentry SDK pattern \cite{sentry2024} & Middleware and uncaught crash hooks & Express \texttt{errorHandler} and VS Code preload capture \\
+    Llama~3.2 \& Ollama \cite{touvron2024,ollama2024} & Quantized local LLM with JSON mode & Automated bug triage and QA verification checklists \\
+    Socket.IO \cite{socketio2024} & Room-scoped real-time WebSockets & Private per-user and Admin Kanban synchronization \\
+    MERN Stack \cite{mongodb2024,express2024,react2024} & Document persistence and reactive UI & Full-stack issue storage, REST APIs, and dashboard \\
+    VS Code API \cite{vscode2024} & \texttt{SecretStorage} and editor commands & Embedded SDK prompt and one-click JS bug capture \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Research Gap}
+While individual components for exception capture, vector similarity, local LLMs, and Kanban boards exist separately, no lightweight self-hosted system combines them into a single cohesive engineering pipeline with the following properties:
+\begin{enumerate}[label=\textbf{G\arabic*.}, leftmargin=2.2em]
+  \item \textbf{Boilerplate-aware semantic deduplication:} Framework stack frames are stripped prior to embedding so distinct endpoint crashes are not falsely merged.
+  \item \textbf{Privacy-preserving local AI triage and QA:} Both bug triage and Testing-phase verification run locally via Ollama with deterministic fallbacks.
+  \item \textbf{Strict role-scoped visibility and ownership:} Non-Admin users see only tickets assigned to them across both REST queries and WebSocket broadcasts, and SDK keys remain restricted to Admins.
+  \item \textbf{Enforced QA gate:} Bugs failing verification in \textit{Testing} are blocked from moving to \textit{Resolved} and automatically routed back to a registered Developer.
+\end{enumerate}
+BugSense AI is designed to close these gaps.
+
+% ============================================================================
+% CHAPTER 3: PROPOSED METHODOLOGY
+% ============================================================================
+\chapter{PROPOSED METHODOLOGY}
+
+This chapter describes the proposed BugSense AI platform. It specifies the system requirements, layered architecture, trust boundary, data flow, database schema, REST and Socket.IO interfaces, core AI and routing algorithms, user interface layout, and implementation status.
+
+\section{Overview of the Proposed System}
+BugSense AI is an end-to-end error intelligence and bug-tracking platform built on the MERN stack with an embedded SDK and a Visual Studio Code extension. The system operates across four coordinated stages:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Capture:} Runtime errors are captured automatically from Express applications (\texttt{errorHandler}), standalone scripts executed inside VS Code (\texttt{preload-hook.js}), or submitted manually through the web modal.
+  \item \textbf{Deduplicate:} The error signature (with framework boilerplate frames stripped) is encoded into a 384-dimensional vector using \texttt{Xenova/all-MiniLM-L6-v2} and compared via cosine similarity against existing issues in the project. Active duplicates exceeding $0.80$ similarity are skipped.
+  \item \textbf{Triage and Assign:} Novel errors are analyzed locally by Ollama (\texttt{llama3.2:latest}) to generate a structured title, description, severity, possible cause, debugging steps, and tags, and are automatically assigned to the least-loaded registered \textit{Developer}.
+  \item \textbf{Verify and Resolve:} When moved to \textit{Testing}, issues are automatically routed to a registered \textit{Tester} and guarded by an AI/manual QA gate. Unsolved bugs are blocked from \textit{Resolved} and returned to a \textit{Developer} in \textit{In Progress}; verified bugs move to \textit{Resolved}, where only an \textit{Admin} may delete them.
+\end{enumerate}
+
+The architecture follows six core design principles:
+\begin{enumerate}[label=\textbf{P\arabic*.}, leftmargin=2.2em]
+  \item \textbf{Propose, validate, execute:} AI components (embedding similarity, Ollama triage, AI QA verify) never bypass deterministic RBAC, schema validation, or the QA gate.
+  \item \textbf{Graceful degradation:} Local LLM timeouts ($25\,\text{s}$ bound) trigger structured deterministic fallbacks so error ingestion never hangs or drops crashes.
+  \item \textbf{Least-privilege visibility:} REST queries and authenticated Socket.IO rooms isolate tickets so Developers and Testers see only their own assigned issues, while Admins retain full visibility.
+  \item \textbf{Protected credentials:} Project SDK API keys are shown once upon creation, hidden from the front dashboard, and accessible only inside the Admin Profile Dashboard.
+  \item \textbf{Per-tab session isolation:} Authentication tokens and user profiles are stored in \texttt{sessionStorage} so multiple roles can operate concurrently in separate browser tabs without token bleed.
+  \item \textbf{IDE-first capture:} Placing a zero-dependency SDK inside the VS Code extension allows real bugs triggered in the editor to reach the Kanban board in seconds.
+\end{enumerate}
+
+\section{System Requirements}
+
+\subsection{Functional Requirements}
+Table~\ref{tab:func_req} lists the numbered functional requirements traced across this chapter and verified in Chapter~4.
+
+\begin{longtable}{L{1.4cm} L{12.1cm}}
+  \caption{Functional requirements} \label{tab:func_req} \\
+  \toprule
+  \textbf{ID} & \textbf{Requirement} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{ID} & \textbf{Requirement (continued)} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  FR-01 & Authenticate users via \texttt{POST /api/auth/register} and \texttt{POST /api/auth/login} with \texttt{bcryptjs} password hashing and JWT bearer tokens. \\
+  FR-02 & Support three user roles (\texttt{Admin}, \texttt{Developer}, \texttt{Tester}) and expose real registered team members via \texttt{GET /api/auth/team}. \\
+  FR-03 & Allow only \texttt{Admin} users to create projects (\texttt{POST /api/projects}), returning the generated \texttt{apiKey} once on creation. \\
+  FR-04 & Strip \texttt{apiKey} from \texttt{GET /api/projects} and expose keys solely through \texttt{GET /api/projects/admin/keys} for the Admin Profile Dashboard. \\
+  FR-05 & Generate 384-dimensional L2-normalized embeddings from text using \texttt{Xenova/all-MiniLM-L6-v2}. \\
+  FR-06 & Strip Node.js and Express \texttt{node\_modules} boilerplate frames prior to SDK ingestion embedding so distinct endpoints are not conflated. \\
+  FR-07 & Detect semantic duplicates (\texttt{POST /api/issues/check-duplicate}) when cosine similarity exceeds $0.80$ and skip active duplicates (\textit{Open} or \textit{In Progress}) during SDK ingestion. \\
+  FR-08 & Perform local LLM triage via Ollama (\texttt{llama3.2:latest}) in JSON mode with bounded $25\,\text{s}$ timeout and deterministic fallback. \\
+  FR-09 & Auto-assign new \textit{Open}/\textit{In Progress} bugs to the least-loaded registered \textit{Developer} and \textit{Testing} bugs to the least-loaded registered \textit{Tester}. \\
+  FR-10 & Restrict manual assignment (\texttt{assignee}) to \texttt{Admin} users only; block non-Admin manual reassignments with HTTP~403. \\
+  FR-11 & Enforce per-assignee issue visibility on \texttt{GET /api/issues/:projectId} and Socket.IO scoped rooms so Developers and Testers see only issues assigned to them. \\
+  FR-12 & Permit only \texttt{Admin} or the assigned \textit{Tester} to transition an issue to \textit{Resolved}; block \textit{Developers} from self-resolving bugs. \\
+  FR-13 & Enforce a QA gate (\texttt{POST /api/issues/:id/ai-verify} and \texttt{PATCH /api/issues/:id/status}) that blocks \textit{Resolved} and returns unsolved bugs to \textit{In Progress} assigned to a \textit{Developer}. \\
+  FR-14 & Allow only \texttt{Admin} users to delete issues, restricted strictly to issues in \textit{Resolved} status (\texttt{DELETE /api/issues/:id}). \\
+  FR-15 & Synchronize \textit{Open}, \textit{In Progress}, \textit{Testing}, and \textit{Resolved} Kanban columns and analytics live via authenticated Socket.IO rooms. \\
+  FR-16 & Provide a zero-dependency Node.js SDK and VS Code extension (\texttt{.vsix}) that prompts for the SDK key, runs active \texttt{.js} files, and ingests live crashes. \\
+\end{longtable}
+
+\subsection{Non-Functional Requirements}
+Table~\ref{tab:nfr} lists the non-functional requirements of BugSense AI.
+
+\begin{table}[H]
+  \centering
+  \caption{Non-functional requirements}
+  \label{tab:nfr}
+  \small
+  \begin{tabular}{L{1.4cm} L{2.8cm} L{9.1cm}}
+    \toprule
+    \textbf{ID} & \textbf{Attribute} & \textbf{Requirement} \\
+    \midrule
+    NFR-01 & Security & Passwords hashed with salt; JWT verification on private routes and Socket.IO handshakes; no SDK keys exposed on front dashboard. \\
+    NFR-02 & Privacy & Embeddings and LLM triage execute locally; source code and stack traces never leave the host for external LLM APIs. \\
+    NFR-03 & Resilience & Bounded $25\,\text{s}$ Ollama timeout and deterministic fallback prevent ingestion stalls when the LLM is slow or offline. \\
+    NFR-04 & Isolation & Per-tab \texttt{sessionStorage} prevents cross-tab JWT collision when testing multiple roles in one browser. \\
+    NFR-05 & Usability & Responsive Tailwind CSS Kanban board, live status badge, show/hide password toggle, and PasswordCredential browser save support. \\
+    NFR-06 & Portability & Runs on Windows, Linux, and macOS with Node.js, MongoDB Atlas, Ollama, and VS Code. \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Hardware and Software Requirements}
+Tables~\ref{tab:hw_req} and~\ref{tab:sw_req} summarize the hardware and software requirements.
+
+\begin{table}[H]
+  \centering
+  \caption{Hardware requirements}
+  \label{tab:hw_req}
+  \small
+  \begin{tabular}{L{3.2cm} L{10.1cm}}
+    \toprule
+    \textbf{Item} & \textbf{Requirement} \\
+    \midrule
+    Processor & Multi-core x64/ARM CPU (4+ cores recommended for local embeddings and LLM) \\
+    Memory & Minimum 8\,GB RAM (16\,GB recommended when running Ollama \texttt{llama3.2:latest} alongside IDE and browser) \\
+    Storage & At least 5\,GB free disk space for Node modules, embedding cache, and Ollama model weights \\
+    Display & Modern browser at $1280\,\text{px}$ width or higher \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{Software requirements}
+  \label{tab:sw_req}
+  \small
+  \begin{tabular}{L{3.5cm} L{9.8cm}}
+    \toprule
+    \textbf{Category} & \textbf{Software} \\
+    \midrule
+    Operating System & Windows 10/11, Linux, or macOS \\
+    Runtime & Node.js (v18+ / tested on v26.13.0), npm \\
+    Backend & Express.js, Mongoose, Socket.IO, \texttt{bcryptjs}, \texttt{jsonwebtoken}, Axios \\
+    Database & MongoDB Atlas (or local MongoDB server) \\
+    AI & \texttt{@xenova/transformers} (\texttt{all-MiniLM-L6-v2}), Ollama (\texttt{llama3.2:latest}) \\
+    Frontend & React~18, Vite, Tailwind CSS, Axios, \texttt{lucide-react}, \texttt{socket.io-client} \\
+    IDE Integration & Visual Studio Code ($\ge 1.85.0$) with \texttt{bugsense-ai-1.0.0.vsix} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Feasibility Study}
+\textbf{Technical feasibility.} All required capabilities—MERN REST APIs, Socket.IO rooms, ONNX-backed transformer embeddings in Node.js, local Ollama JSON generation, and VS Code extension \texttt{SecretStorage}—are supported by mature open-source packages verified in our prototype. \textbf{Economic feasibility.} Every framework, database tier, local AI runtime, and IDE extension used in BugSense AI is free and open-source, eliminating external LLM token fees. \textbf{Operational feasibility.} A single VS Code extension installation (\texttt{.vsix}) and two lightweight commands (\texttt{node server.js} and \texttt{npm run dev}) bring the entire stack online.
+
+\subsection{Use Cases}
+Figure~\ref{fig:use_case} illustrates the actors and primary use cases, and Table~\ref{tab:use_cases} describes the main flows.
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+    actor/.style={draw, rectangle, fill=gray!8, minimum width=2.5cm, minimum height=0.78cm, align=center, font=\footnotesize},
+    uc/.style={draw, ellipse, minimum width=6.6cm, minimum height=0.82cm, align=center, font=\footnotesize, inner xsep=4pt, inner ysep=2pt},
+    >=Latex
+  ]
+    \draw[dashed] (-1.6, 0.75) rectangle (6.6, -7.85);
+    \node[font=\bfseries\small] at (2.5, 0.4) {BugSense AI};
+
+    \node[actor] (admin) at (-4.1, -0.8) {Admin};
+    \node[actor] (dev) at (-4.1, -3.0) {Developer};
+    \node[actor] (tester) at (-4.1, -4.9) {Tester};
+    \node[actor] (ide) at (-4.1, -7.0) {VS Code / SDK};
+
+    \node[uc] (u1) at (2.5, -0.45) {Manage projects \& view Admin SDK keys};
+    \node[uc] (u2) at (2.5, -1.75) {Manually reassign or delete Resolved bugs};
+    \node[uc] (u3) at (2.5, -3.05) {Fix assigned bugs \& move to Testing};
+    \node[uc] (u4) at (2.5, -4.35) {Verify bugs (Pass / Not Solved / AI Verify)};
+    \node[uc] (u5) at (2.5, -5.65) {Report bug with duplicate check \& AI triage};
+    \node[uc] (u6) at (2.5, -6.95) {Capture runtime crash \& auto-ingest};
+
+    \draw[->] (admin.east) -- (u1.west);
+    \draw[->] (admin.east) -- (u2.west);
+    \draw[->] (admin.east) -- ([yshift=3pt]u4.west);
+    \draw[->] (dev.east) -- (u3.west);
+    \draw[->] (dev.east) -- ([yshift=3pt]u5.west);
+    \draw[->] (tester.east) -- ([yshift=-3pt]u4.west);
+    \draw[->] (tester.east) -- ([yshift=-3pt]u5.west);
+    \draw[->] (ide.east) -- (u6.west);
+  \end{tikzpicture}
+  \caption{Use case diagram}
+  \label{fig:use_case}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \caption{Main use case descriptions}
+  \label{tab:use_cases}
+  \small
+  \begin{tabular}{L{1.2cm} L{2.8cm} L{2.5cm} L{6.8cm}}
+    \toprule
+    \textbf{ID} & \textbf{Use case} & \textbf{Actor} & \textbf{Main flow} \\
+    \midrule
+    UC-1 & Auto-ingest crash & VS Code / SDK & Runtime error is intercepted, embedded, checked for active duplicates, triaged by Ollama, auto-assigned to a Developer, and broadcast live. \\
+    UC-2 & Create project & Admin & Admin creates a project, views the one-time SDK key modal, and retrieves keys later in Profile Dashboard. \\
+    UC-3 & Report bug manually & Developer, Tester, Admin & User enters error text, checks duplicates on blur, optionally runs AI Auto-Triage, and saves the issue. \\
+    UC-4 & Verify fix in Testing & Tester, Admin & Tester runs \textit{AI Verify} or clicks \textit{Solved} / \textit{Not Solved $\rightarrow$ Dev}; failed checks block \textit{Resolved} and return to a Developer. \\
+    UC-5 & Delete resolved bug & Admin & Admin deletes a verified bug from the \textit{Resolved} column; Socket.IO removes it live. \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Assumptions and Constraints}
+\begin{itemize}[leftmargin=1.5em]
+  \item At least one \textit{Developer} and one \textit{Tester} account are registered via the UI for stage-based auto-assignment to populate \texttt{assignee}; otherwise tickets remain \textit{Unassigned} until assigned by an Admin.
+  \item Ollama (\texttt{llama3.2:latest}) runs on \texttt{http://localhost:11434}; when unavailable or exceeding $25\,\text{s}$, deterministic rule-based fallbacks keep the pipeline operational.
+  \item Native \texttt{sharp} binaries for \texttt{@xenova/transformers} are installed for the host OS during backend setup.
+\end{itemize}
+
+\section{System Architecture}
+Figure~\ref{fig:arch} presents the layered architecture of BugSense AI. External error telemetry enters through the \texttt{/api/sdk/ingest} endpoint from Express middleware or the VS Code extension, while authenticated browser clients interact via REST and Socket.IO. Table~\ref{tab:components} summarizes each component's responsibility.
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+    box/.style={draw, rectangle, fill=gray!5, text width=13.6cm, minimum height=0.95cm, align=center, font=\footnotesize, inner sep=5pt},
+    sbox/.style={draw, rectangle, fill=white, text width=2.85cm, minimum height=1.25cm, align=center, font=\scriptsize, inner sep=4pt},
+    mbox/.style={draw, rectangle, fill=gray!5, text width=6.1cm, minimum height=1.0cm, align=center, font=\footnotesize, inner sep=5pt},
+    >=Latex
+  ]
+    \node[box] (ui) at (0, 0) {\textbf{React + Vite + Tailwind CSS Console}\\(per-tab \texttt{sessionStorage}, live Socket.IO client)};
+    \node[box] (api) at (0, -1.85) {\textbf{Express.js REST \& Socket.IO Server}\\(JWT \texttt{protect}, RBAC \texttt{authorize}, scoped rooms)};
+
+    \node[sbox] (emb) at (-5.55, -4.2) {\textbf{Duplicate Detector}\\\texttt{all-MiniLM-L6-v2}};
+    \node[sbox] (oll) at (-2.0, -4.2) {\textbf{Ollama Triage \&}\\\textbf{QA Verify} (\texttt{llama3.2})};
+    \node[sbox] (asg) at (2.0, -4.2) {\textbf{Role-Based}\\Auto-Assigner};
+    \node[sbox] (soc) at (5.55, -4.2) {\textbf{Scoped Socket}\\Emitter};
+
+    \node[mbox] (db) at (-3.6, -6.5) {\textbf{MongoDB Atlas (Mongoose)}\\Users, Projects, Issues (384-d embeddings)};
+    \node[mbox] (cap) at (3.6, -6.5) {\textbf{Error Capture Clients}\\VS Code Extension (\texttt{.vsix}) \& Express SDK};
+
+    % Clean vertical link UI <-> API
+    \draw[<->] (ui.south) -- (api.north);
+
+    % Orthogonal bus from API down to the 4 domain services
+    \draw (api.south) -- (0, -2.95);
+    \draw (-5.55, -2.95) -- (5.55, -2.95);
+    \draw[->] (-5.55, -2.95) -- (emb.north);
+    \draw[->] (-2.0, -2.95) -- (oll.north);
+    \draw[->] (2.0, -2.95) -- (asg.north);
+    \draw[->] (5.55, -2.95) -- (soc.north);
+
+    % Clean central corridor routing API <-> DB and Capture -> API without crossing boxes
+    \draw[<->] ([xshift=-0.16cm]api.south) -- (-0.16, -5.35) -| (db.north);
+    \draw[->] (cap.north) |- (0.16, -5.55) -- ([xshift=0.16cm]api.south);
+  \end{tikzpicture}
+  \caption{High-level architecture of BugSense AI}
+  \label{fig:arch}
+\end{figure}
+
+\subsection{Trust Boundary and Access Control}
+Figure~\ref{fig:trust} illustrates the trust boundary separating untrusted inputs and AI outputs from deterministic validation and database/socket execution.
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+    layer/.style={draw, rectangle, fill=gray!8, text width=13.2cm, minimum height=1.35cm, align=left, font=\footnotesize, inner sep=6pt},
+    >=Latex
+  ]
+    \node[layer] (l1) at (0, 0) {\textbf{Intelligence \& Capture Layer (untrusted, advisory)}\\SDK error payloads, \texttt{@xenova/transformers} embeddings, and Ollama JSON outputs. Outputs may timeout or be malformed and are never trusted without validation.};
+    \node[layer] (l2) at (0, -2.45) {\textbf{Validation \& Governance Layer (trusted, deterministic)}\\JWT \texttt{protect}, RBAC \texttt{authorize}, schema bounds, QA gate (\texttt{qaStatus}), and scoped room filtering.};
+    \node[layer] (l3) at (0, -4.85) {\textbf{Persistence \& Broadcast Layer (trusted execution)}\\MongoDB Atlas mutations and targeted Socket.IO emissions to Admins and the assigned user only.};
+
+    \draw[->] (l1.south) -- node[right=4pt, font=\scriptsize]{normalized candidates} (l2.north);
+    \draw[->] (l2.south) -- node[right=4pt, font=\scriptsize]{authorized writes \& scoped events} (l3.north);
+  \end{tikzpicture}
+  \caption{Trust boundary between AI/capture, validation, and execution}
+  \label{fig:trust}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \caption{Responsibilities of the main components}
+  \label{tab:components}
+  \small
+  \begin{tabular}{L{3.1cm} L{6.5cm} L{3.7cm}}
+    \toprule
+    \textbf{Component} & \textbf{Responsibility} & \textbf{Interface} \\
+    \midrule
+    Auth \& Team Service & Registration, \texttt{bcryptjs} login, JWT issuance, Developer/Tester listing & REST (\texttt{/api/auth/*}) \\
+    Project Service & Project CRUD, \texttt{bs\_*} API key generation, Admin-only key lookup & REST (\texttt{/api/projects/*}) \\
+    Duplicate Detector & Strips \texttt{node\_modules} frames, computes 384-d embeddings and cosine similarity & In-process Node.js \\
+    Ollama Triage \& QA & Produces JSON bug triage and Testing-phase verification verdicts with fallback & HTTP/JSON (\texttt{:11434}) \\
+    Auto-Assigner & Least-loaded routing: \textit{Open}/\textit{In Progress} $\rightarrow$ Developer; \textit{Testing} $\rightarrow$ Tester & Mongoose aggregation \\
+    Scoped Socket Emitter & Sends \texttt{issue\_created}, \texttt{issue\_updated}, \texttt{issue\_deleted} to Admin and assignee rooms & Socket.IO (JWT auth) \\
+    VS Code Extension & Prompts for SDK key, runs \texttt{.js} files via preload hook, shows live assignee toast & VS Code API + HTTP \\
+    React Console & Auth screen, AnalyticsBar, KanbanBoard, CreateBugModal, ProfileModal & Browser (Vite) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Data Flow}
+Figure~\ref{fig:dfd} shows the Level~0 context diagram, and Table~\ref{tab:dataflows} summarizes the primary data flows across BugSense AI.
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+    nodebox/.style={draw, rectangle, fill=gray!5, text width=3.3cm, minimum height=1.0cm, align=center, font=\footnotesize, inner sep=5pt},
+    core/.style={draw, rectangle, thick, fill=white, text width=3.1cm, minimum height=1.45cm, align=center, font=\small\bfseries, inner sep=5pt},
+    >=Latex
+  ]
+    \node[core] (bs) at (0, 0) {BugSense AI\\Backend};
+    \node[nodebox] (vs) at (-5.1, 2.05) {VS Code Extension\\\& Express SDK};
+    \node[nodebox] (ui) at (5.1, 2.05) {Admin, Developer\\\& Tester Browser};
+    \node[nodebox] (ol) at (-5.1, -2.05) {Ollama LLM\\(\texttt{llama3.2:latest})};
+    \node[nodebox] (db) at (5.1, -2.05) {MongoDB Atlas\\Database};
+
+    \draw[->] (vs.east) -| node[pos=0.25, above=3pt, align=center, font=\scriptsize]{\texttt{projectApiKey},\\\texttt{rawError}} ([xshift=-0.8cm]bs.north);
+    \draw[<->] (ui.west) -| node[pos=0.25, above=3pt, align=center, font=\scriptsize]{REST API \&\\scoped Socket.IO} ([xshift=0.8cm]bs.north);
+    \draw[<->] (ol.east) -| node[pos=0.25, below=3pt, align=center, font=\scriptsize]{JSON prompt\\\& verdict} ([xshift=-0.8cm]bs.south);
+    \draw[<->] (db.west) -| node[pos=0.25, below=3pt, align=center, font=\scriptsize]{CRUD \& 384-d\\embeddings} ([xshift=0.8cm]bs.south);
+  \end{tikzpicture}
+  \caption{Context diagram (Level 0 data flow)}
+  \label{fig:dfd}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \caption{Principal data flows}
+  \label{tab:dataflows}
+  \small
+  \begin{tabular}{L{2.8cm} L{2.8cm} L{7.7cm}}
+    \toprule
+    \textbf{From} & \textbf{To} & \textbf{Data} \\
+    \midrule
+    VS Code / SDK & Backend (\texttt{/api/sdk}) & \texttt{projectApiKey}, \texttt{rawError}, \texttt{route}, \texttt{method} \\
+    Backend & Duplicate Detector & Normalized application error frames (excluding \texttt{node\_modules}) \\
+    Backend & Ollama & Structured JSON triage or QA verification prompt \\
+    Backend & MongoDB Atlas & \texttt{User}, \texttt{Project}, and \texttt{Issue} documents with 384-d \texttt{embedding} \\
+    Backend & Browser (Socket.IO) & Role-scoped \texttt{issue\_created}, \texttt{issue\_updated}, \texttt{issue\_deleted}, \texttt{team\_updated} \\
+    Browser & Backend (\texttt{/api/issues}) & JWT-authenticated create, duplicate check, triage, status, QA verify, delete \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Database Design}
+MongoDB stores three primary collections via Mongoose schemas: \texttt{users}, \texttt{projects}, and \texttt{issues} (with embedded \texttt{comments} subdocuments). Figure~\ref{fig:er} shows the logical entity-relationship structure, and Table~\ref{tab:db_tables} details every collection.
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+    tbl/.style={draw, rectangle, fill=gray!10, minimum width=2.3cm, minimum height=0.8cm, align=center, font=\ttfamily\footnotesize},
+    >=Latex
+  ]
+    \node[tbl] (usr) at (-5.6, 0) {users};
+    \node[tbl] (prj) at (0, 0) {projects};
+    \node[tbl] (iss) at (5.6, 0) {issues};
+    \node[tbl, dashed, minimum width=3.8cm] (cmt) at (5.6, -2.0) {comments (embedded)};
+
+    \draw (usr.east) -- node[above=3pt, align=center, font=\scriptsize]{1:n\\(\texttt{createdBy}, \texttt{members})} (prj.west);
+    \draw (prj.east) -- node[above=3pt, align=center, font=\scriptsize]{1:n\\(\texttt{projectId})} (iss.west);
+    \draw (usr.north) to[bend left=22] node[above=3pt, font=\scriptsize]{1:n (\texttt{assignee}, \texttt{reporter})} (iss.north);
+    \draw (iss.south) -- node[right=4pt, font=\scriptsize]{1:n} (cmt.north);
+  \end{tikzpicture}
+  \caption{Logical entity-relationship diagram (dashed indicates embedded subdocument)}
+  \label{fig:er}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \caption{Database collections and their purpose}
+  \label{tab:db_tables}
+  \small
+  \begin{tabular}{L{2.5cm} L{3.6cm} L{7.2cm}}
+    \toprule
+    \textbf{Collection} & \textbf{Purpose} & \textbf{Main fields} \\
+    \midrule
+    \texttt{users} & Registered user accounts and roles & \texttt{name}, \texttt{email} (unique), \texttt{password} (bcrypt hash, \texttt{select: false}), \texttt{role} (\texttt{Admin} / \texttt{Developer} / \texttt{Tester}) \\
+    \texttt{projects} & Tracked applications and SDK keys & \texttt{name}, \texttt{description}, \texttt{apiKey} (unique \texttt{bs\_*}), \texttt{members}, \texttt{createdBy} \\
+    \texttt{issues} & Bug tickets, AI metadata, and vectors & \texttt{projectId}, \texttt{title}, \texttt{description}, \texttt{rawError}, \texttt{severity}, \texttt{status}, \texttt{qaStatus}, \texttt{possibleCause}, \texttt{debuggingSteps}, \texttt{tags}, \texttt{embedding} (384-d), \texttt{source}, \texttt{assignee}, \texttt{reporter}, \texttt{comments} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Interface Design}
+All backend endpoints exchange JSON over HTTP, protected by JWT bearer tokens except \texttt{/api/auth/\allowbreak register}, \texttt{/api/auth/login}, \texttt{/api/health}, and SDK ingestion (\texttt{/api/sdk/\allowbreak ingest}, which authenticates via \texttt{projectApiKey}). Table~\ref{tab:endpoints} lists all implemented routes.
+
+\begin{table}[H]
+  \centering
+  \caption{Backend REST and Socket.IO endpoints}
+  \label{tab:endpoints}
+  \small
+  \begin{tabular}{L{1.55cm} L{5.6cm} L{6.55cm}}
+    \toprule
+    \textbf{Method} & \textbf{Endpoint} & \textbf{Purpose \& Access Control} \\
+    \midrule
+    GET & \texttt{/api/health} & Service health probe (Public) \\
+    POST & \texttt{/api/auth/register} & Register user, hash password, emit \texttt{team\_updated} (Public) \\
+    POST & \texttt{/api/auth/login} & Verify credentials and return JWT + user profile (Public) \\
+    GET & \texttt{/api/auth/team} & List registered Developers and Testers (Private) \\
+    GET & \texttt{/api/projects} & List workspace projects with \texttt{apiKey} omitted (Private) \\
+    GET & \texttt{/api/projects/admin/keys} & Retrieve projects with SDK keys for Profile Dashboard (Admin) \\
+    POST & \texttt{/api/projects} & Create project and return one-time \texttt{apiKey} (Admin) \\
+    POST & \texttt{/api/issues/check-duplicate} & Compute 384-d embedding and check similarity $>0.80$ (Private) \\
+    POST & \texttt{/api/issues/triage} & Run Ollama JSON triage on raw error (Private) \\
+    POST & \texttt{/api/issues} & Create issue with embedding and auto-assignment (Private) \\
+    GET & \texttt{/api/issues/:projectId} & Fetch issues (all for Admin; assigned only for Dev/Tester) \\
+    PATCH & \texttt{/api/issues/:id/status} & Update status/assignee; enforce QA gate and \textit{Resolved} RBAC (Private) \\
+    POST & \texttt{/api/issues/:id/ai-verify} & Run Ollama QA check; auto-reopen to Dev if unsolved (Private) \\
+    DELETE & \texttt{/api/issues/:id} & Delete a \textit{Resolved} issue and broadcast deletion (Admin) \\
+    POST & \texttt{/api/sdk/ingest} & Automated SDK capture, dedup, triage, auto-assign (\texttt{projectApiKey}) \\
+    WS & \texttt{join\_project} / \texttt{leave\_project} & JWT-authenticated Socket.IO room subscription \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{SDK and VS Code Extension Capture Module}
+Runtime errors are captured through two complementary mechanisms:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Express SDK (\texttt{sdk/\allowbreak bugsense-sdk.js}):} Exports \texttt{initBugSense(\{ apiUrl, \allowbreak projectApiKey \})}, providing Express \texttt{errorHandler(err, req, res, next)} and a process-level \texttt{uncaughtException} listener that posts error telemetry with a $30\,\text{s}$ timeout before passing control to \texttt{next(err)}.
+  \item \textbf{VS Code Extension (\texttt{vscode-extension/}):} Embeds a zero-dependency Node.js SDK (\texttt{sdk/\allowbreak bugsense-sdk.js}) and preload hook (\texttt{sdk/preload-hook.js}). On activation or first run, the extension prompts for the Project SDK API Key via \texttt{vscode.window.\allowbreak showInputBox} and persists it in encrypted \texttt{SecretStorage}. Clicking the editor's Play button runs the active \texttt{.js} file with \texttt{node -r preload-hook.js}, prints real stack traces to the Output panel, ingests crashes, and notifies the developer of the AI-assigned owner.
+\end{itemize}
+
+\section{Semantic Duplicate Detection Module}
+The duplicate detector (\texttt{services/\allowbreak duplicateDetector.js}) lazily initializes a singleton \texttt{feature-extraction} pipeline with \texttt{Xenova/\allowbreak all-MiniLM-L6-v2} using mean pooling and L2 normalization, producing a 384-dimensional vector $\mathbf{u} \in \mathbb{R}^{384}$. To prevent Node.js/Express stack-trace boilerplate from inflating similarity across distinct endpoints, \texttt{routes/sdk.js} strips \texttt{node\_modules} and \texttt{node:internal} frames and retains up to the first five application frames alongside the endpoint header before embedding. Cosine similarity against every existing issue vector $\mathbf{v}$ in the same project is defined by Equation~\ref{eq:cosine}:
+\begin{equation}
+  \operatorname{sim}(\mathbf{u}, \mathbf{v}) = \frac{\sum_{i=1}^{384} u_i v_i}{\sqrt{\sum_{i=1}^{384} u_i^2}\,\sqrt{\sum_{i=1}^{384} v_i^2}}.
+  \label{eq:cosine}
+\end{equation}
+If $\max \operatorname{sim}(\mathbf{u}, \mathbf{v}) > 0.80$, the detector returns \texttt{\{ isDuplicate: true, matchedIssue, score \}}; during SDK ingestion, duplicates whose matched issue is in \textit{Open} or \textit{In Progress} are skipped.
+
+\section{AI Triage and QA Verification Module}
+The service \texttt{services/\allowbreak ollamaTriage.js} communicates with \texttt{http://localhost:\allowbreak 11434/\allowbreak api/generate} using \texttt{llama3.2:latest} with \texttt{format: 'json'}, \texttt{stream: false}, \texttt{keep\_alive: '30m'}, \texttt{temperature: 0.2}, and a $25\,\text{s}$ timeout:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{\texttt{ollamaTriage(rawError)}:} Generates \texttt{title}, \texttt{description}, \texttt{severity} (\texttt{Low}--\texttt{Critical}), \texttt{possibleCause}, 3--4 \texttt{debuggingSteps}, and 2--4 lowercase \texttt{tags}. If Ollama fails or emits invalid JSON, a deterministic parser extracts the first non-endpoint error line as the fallback title.
+  \item \textbf{\texttt{ollamaVerifyIssue(issue, testOutput)}:} Evaluates bug reports in \textit{Testing} along with optional observed test output. Any failure indicator (e.g., \texttt{TypeError}, \texttt{ReferenceError}, \texttt{500}, \texttt{failed}) or AI verdict \texttt{Reopen} returns \texttt{solved: false}, triggering automatic return to a \textit{Developer}.
+\end{itemize}
+
+\section{Role-Based Auto-Assignment and QA Gate Module}
+Algorithms~\ref{algo:ingest} and~\ref{algo:routing} formalize SDK ingestion, semantic deduplication, stage-based auto-assignment, and the QA gate. Figures~\ref{fig:seq} and~\ref{fig:qa_flow} show the interaction sequence and Testing rejection flow.
+
+\begin{algobox}{SDK Ingestion, Deduplication, and Developer Assignment}
+\label{algo:ingest}
+\textbf{Input:} \texttt{projectApiKey}, \texttt{rawError}, \texttt{route}, \texttt{method}.\\
+\textbf{Output:} \texttt{duplicate\_skipped} response or persisted \texttt{Issue} broadcast over Socket.IO.
+\begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+  \item Validate \texttt{projectApiKey} against \texttt{Project.apiKey}; reject with HTTP~401 if invalid.
+  \item Extract application frames by removing \texttt{node\_modules} and \texttt{node:internal} lines.
+  \item Compute 384-d normalized embedding $\mathbf{u} \leftarrow \textsc{GetEmbedding}(\text{endpoint} + \text{appFrames})$.
+  \item Compute cosine similarity (Eq.~\ref{eq:cosine}) against existing project issues.
+  \item If best match has score $> 0.80$ and status $\in \{\text{Open}, \text{In Progress}\}$, return \texttt{duplicate\_skipped}.
+  \item Run \textsc{OllamaTriage}(\texttt{rawError}) with $25\,\text{s}$ timeout and deterministic fallback.
+  \item Select least-loaded registered \textit{Developer} for status \textit{Open} via \textsc{AutoAssignByRole}(\texttt{'Developer'}).
+  \item Persist \texttt{Issue} with \texttt{source: 'SDK-Auto'} and emit \texttt{issue\_created} to Admin and assignee rooms.
+\end{enumerate}
+\end{algobox}
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+    part/.style={draw, rectangle, fill=gray!8, minimum width=2.2cm, minimum height=0.68cm, align=center, font=\scriptsize},
+    >=Latex
+  ]
+    \node[part] (sdk) at (0, 0) {VS Code / SDK};
+    \node[part] (api) at (3.0, 0) {Backend API};
+    \node[part] (emb) at (6.0, 0) {MiniLM-L6-v2};
+    \node[part] (llm) at (9.0, 0) {Ollama LLM};
+    \node[part] (db) at (12.0, 0) {MongoDB + IO};
+
+    \foreach \x in {0, 3.0, 6.0, 9.0, 12.0} {
+      \draw[dashed] (\x, -0.36) -- (\x, -6.1);
+    }
+
+    \draw[->] (0, -1.0) -- node[above=2pt, font=\scriptsize]{1. \texttt{/sdk/ingest}} (3.0, -1.0);
+    \draw[->] (3.0, -1.75) -- node[above=2pt, font=\scriptsize]{2. embed} (6.0, -1.75);
+    \draw[<-] (3.0, -2.5) -- node[above=2pt, font=\scriptsize]{3. 384-d vector} (6.0, -2.5);
+    \draw[->] (3.0, -3.25) -- node[above=2pt, font=\scriptsize]{4. triage (if novel)} (9.0, -3.25);
+    \draw[<-] (3.0, -4.0) -- node[above=2pt, font=\scriptsize]{5. JSON triage} (9.0, -4.0);
+    \draw[->] (3.0, -4.85) -- node[above=2pt, font=\scriptsize]{6. save + auto-assign Dev} (12.0, -4.85);
+    \draw[->] (3.0, -5.65) -- node[above=2pt, font=\scriptsize]{7. emit to Admin \& Dev} (12.0, -5.65);
+  \end{tikzpicture}
+  \caption{Sequence diagram for automated error ingestion and assignment}
+  \label{fig:seq}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+    stepbox/.style={draw, rectangle, fill=gray!5, text width=2.55cm, minimum height=0.95cm, align=center, font=\footnotesize, inner sep=4pt},
+    dec/.style={draw, diamond, aspect=2.0, minimum width=2.5cm, align=center, font=\footnotesize, inner sep=1pt},
+    >=Latex
+  ]
+    \node[stepbox] (dev) at (-5.2, 0) {Developer moves\\bug to \textit{Testing}};
+    \node[stepbox] (asg) at (-1.7, 0) {Auto-assign to\\least-loaded Tester};
+    \node[stepbox] (qa) at (1.8, 0) {Tester runs \textit{AI Verify}\\or manual QA};
+    \node[dec] (ok) at (5.3, 0) {Bug\\solved?};
+    \node[stepbox, text width=3.1cm] (res) at (5.3, -2.0) {Allow \textit{Resolved}\\(Admin/Tester only)};
+    \node[stepbox, text width=4.6cm] (back) at (0.2, 1.85) {Block \textit{Resolved}; set \texttt{qaStatus}=\textit{Failed},\\reopen to \textit{In Progress}};
+
+    \draw[->] (dev.east) -- (asg.west);
+    \draw[->] (asg.east) -- (qa.west);
+    \draw[->] (qa.east) -- (ok.west);
+    \draw[->] (ok.south) -- node[right=3pt, font=\scriptsize]{yes} (res.north);
+    \draw[->] (ok.north) |- node[pos=0.25, right=3pt, font=\scriptsize]{no} (back.east);
+    \draw[->] (back.west) -| node[pos=0.25, above=3pt, font=\scriptsize]{return to Developer} (dev.north);
+  \end{tikzpicture}
+  \caption{QA verification gate and automatic return to Developer}
+  \label{fig:qa_flow}
+\end{figure}
+
+\begin{algobox}{Role-Based Routing, Resolved RBAC, and QA Gate}
+\label{algo:routing}
+\textbf{Input:} Authenticated user $u$, issue $i$, requested \texttt{status}, \texttt{assignee}, \texttt{solved}.\\
+\textbf{Output:} Authorized update or HTTP~403 / HTTP~400 rejection.
+\begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+  \item If $u.\text{role} \neq \text{Admin}$ and $i.\text{assignee} \neq u.\text{id}$, reject with HTTP~403.
+  \item If \texttt{assignee} is specified and $u.\text{role} \neq \text{Admin}$, reject with HTTP~403.
+  \item If \texttt{status} $=$ \textit{Testing} and \texttt{solved} $=$ \texttt{false} (or \texttt{AI Verify} fails):
+    \begin{enumerate}[leftmargin=1.5em, itemsep=1pt]
+      \item Force \texttt{status} $\leftarrow$ \textit{In Progress}, \texttt{qaStatus} $\leftarrow$ \textit{Failed}.
+      \item Assign to least-loaded registered \textit{Developer} and emit \texttt{issue\_updated}.
+    \end{enumerate}
+  \item If \texttt{status} $=$ \textit{Resolved}:
+    \begin{enumerate}[leftmargin=1.5em, itemsep=1pt]
+      \item Verify $u.\text{role} = \text{Admin}$ OR ($u.\text{role} = \text{Tester}$ and $i.\text{assignee} = u.\text{id}$); else HTTP~403.
+      \item Verify $i.\text{qaStatus} \neq \text{Failed}$; else reject with HTTP~400.
+    \end{enumerate}
+  \item Else if \texttt{status} changes to \textit{Testing}, set \texttt{qaStatus} $\leftarrow$ \textit{Pending} and auto-assign to a \textit{Tester}.
+\end{enumerate}
+\end{algobox}
+
+\section{User Interface Design}
+Figure~\ref{fig:ui_layout} shows the layout of the single-page React console. A compact top header displays the user's name/role button (opening the Profile Dashboard where Admins view SDK keys) and Logout. Below it are the Project selector bar (with Admin-only \textit{New Project} and \textit{Report Bug}), the three-card AnalyticsBar, and the four-column Kanban board (\textit{Open}, \textit{In Progress}, \textit{Testing}, \textit{Resolved}) with live Socket.IO status.
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[font=\scriptsize, >=Latex]
+    \draw (0,0) rectangle (12.8, -7.2);
+    \draw[fill=gray!10] (0.2,-0.2) rectangle (12.6,-0.85);
+    \node[text width=11.9cm] at (6.4,-0.52) {\textbf{BugSense AI} \hfill Profile Pill (\textit{Name $\cdot$ Role}) \quad [Logout]};
+
+    \draw (0.2,-1.05) rectangle (12.6,-1.75);
+    \node[text width=11.9cm] at (6.4,-1.40) {Project: [dropdown] \quad [New Project (Admin)] \hfill [+ Report Bug]};
+
+    \draw (0.2,-1.95) rectangle (4.2,-2.95);
+    \node[align=center] at (2.2,-2.45) {Total Bugs\\Active \% bar};
+    \draw (4.4,-1.95) rectangle (8.4,-2.95);
+    \node[align=center] at (6.4,-2.45) {Open / Resolved\\Ratio bar};
+    \draw (8.6,-1.95) rectangle (12.6,-2.95);
+    \node[align=center] at (10.6,-2.45) {Critical / High\\Severity bar};
+
+    \draw (0.2,-3.15) rectangle (3.15,-6.95);
+    \node[align=center] at (1.67,-3.45) {\textbf{OPEN}};
+    \draw[fill=gray!6] (0.35,-3.75) rectangle (3.0,-5.35);
+    \node[align=center] at (1.67,-4.55) {Severity, SDK-Auto,\\Dev badge, AI Triage};
+
+    \draw (3.35,-3.15) rectangle (6.3,-6.95);
+    \node[align=center] at (4.82,-3.45) {\textbf{IN PROGRESS}};
+
+    \draw (6.5,-3.15) rectangle (9.45,-6.95);
+    \node[align=center] at (7.97,-3.45) {\textbf{TESTING}};
+    \draw[fill=gray!6] (6.65,-3.75) rectangle (9.3,-5.6);
+    \node[align=center] at (7.97,-4.67) {Tester badge,\\Solved / Not Solved\\$\rightarrow$ Dev / AI Verify};
+
+    \draw (9.65,-3.15) rectangle (12.6,-6.95);
+    \node[align=center] at (11.12,-3.45) {\textbf{RESOLVED}};
+    \draw[fill=gray!6] (9.8,-3.75) rectangle (12.45,-5.15);
+    \node[align=center] at (11.12,-4.45) {Admin Delete icon};
+  \end{tikzpicture}
+  \caption{Layout of the single-page BugSense AI console}
+  \label{fig:ui_layout}
+\end{figure}
+
+\section{Implementation Details}
+
+\subsection{Technology Stack}
+Table~\ref{tab:tech_stack} lists the libraries and tools used across each layer of BugSense AI.
+
+\begin{table}[H]
+  \centering
+  \caption{Technology stack}
+  \label{tab:tech_stack}
+  \small
+  \begin{tabular}{L{2.8cm} L{5.4cm} L{5.1cm}}
+    \toprule
+    \textbf{Layer} & \textbf{Technology} & \textbf{Purpose} \\
+    \midrule
+    Frontend & React~18, Vite, Tailwind CSS, Axios, \texttt{lucide-react}, \texttt{socket.io-client} & Single-page Kanban console with per-tab \texttt{sessionStorage} and live sync \\
+    Backend & Node.js, Express.js, Mongoose, Socket.IO, \texttt{bcryptjs}, \texttt{jsonwebtoken} & REST APIs, JWT/RBAC middleware, scoped WebSocket rooms \\
+    Database & MongoDB Atlas & Persistent storage of users, projects, issues, and 384-d embeddings \\
+    AI \& Embeddings & \texttt{@xenova/transformers} (\texttt{all-MiniLM-L6-v2}), Ollama (\texttt{llama3.2:latest}) & Local semantic deduplication, bug triage, and QA verification \\
+    Capture \& IDE & \texttt{bugsense-sdk.js}, VS Code Extension (\texttt{bugsense-ai-1.0.0.vsix}) & Express middleware and one-click VS Code preload error capture \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Code Organisation}
+Listing~\ref{lst:repo} shows the workspace directory layout of BugSense AI.
+
+\begin{lstlisting}[caption={Repository layout},label={lst:repo}]
+backend/
+  middleware/auth.js          # JWT protect and RBAC authorize(...roles)
+  models/                     # User, Project, Issue Mongoose schemas
+  routes/                     # auth.js, projects.js, issues.js, sdk.js
+  services/                   # duplicateDetector.js, ollamaTriage.js,
+                              # autoAssigner.js, socketEmitter.js
+  server.js                   # Express, MongoDB, Socket.IO, embedding warmup
+frontend/
+  src/api.js                  # Axios client with sessionStorage bearer token
+  src/components/             # AnalyticsBar, KanbanBoard, CreateBugModal,
+                              # ProfileModal
+  src/App.jsx                 # AuthScreen (PasswordCredential + eye toggle),
+                              # Workspace, one-time SDK reveal modal
+sdk/bugsense-sdk.js           # Standalone Express SDK middleware
+demo-target-app/server.js     # Express test target with /api/checkout & /api/auth-check
+vscode-extension/             # extension.js, sdk/preload-hook.js, .vsix package
+enterprise-demo.js            # 2,350-line Node.js demo app with 3 buried bugs
+\end{lstlisting}
+
+\subsection{Implementation Status}
+Table~\ref{tab:impl_status} summarizes the implementation and verification status of all modules.
+
+\begin{table}[H]
+  \centering
+  \caption{Implementation status of the modules}
+  \label{tab:impl_status}
+  \small
+  \begin{tabular}{L{4.0cm} L{2.8cm} L{6.5cm}}
+    \toprule
+    \textbf{Module} & \textbf{Status} & \textbf{Evidence} \\
+    \midrule
+    Auth, JWT \& RBAC & Verified live & Registration, login, PasswordCredential, Show Password toggle, role guards \\
+    Project \& Admin SDK Keys & Verified live & Admin-only key endpoint, one-time modal, Profile Dashboard Reveal/Copy \\
+    Duplicate Detector & Verified live & 384-d \texttt{all-MiniLM-L6-v2} embeddings and boilerplate frame stripping \\
+    Ollama Triage \& QA Verify & Verified live & Local \texttt{llama3.2:latest} JSON triage and \texttt{autoReopened} QA gate \\
+    Auto-Assigner & Verified live & Dynamic least-loaded routing across registered Developers and Testers \\
+    Scoped Socket.IO Sync & Verified live & Authenticated rooms isolating Developer/Tester boards from others \\
+    VS Code Extension & Packaged \& installed & \texttt{bugsense-ai-1.0.0.vsix} installed in VS Code~1.150.0; preload tested \\
+    React Console & Verified build & Vite production build passes with zero errors; live browser checks pass \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% ============================================================================
+% CHAPTER 4: RESULTS
+% ============================================================================
+\chapter{RESULTS}
+
+This chapter presents the evaluation setup, test scenarios, and directly observed results from running BugSense AI locally across backend, frontend, VS Code preload hooks, and browser workflows.
+
+\section{Evaluation Inputs and Test Harness}
+Three primary evaluation inputs were used:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Demo Target Express App (\texttt{demo-target-app/server.js}):} Exposes two intentional failure endpoints on port~4000: \texttt{GET /api/checkout} (raising a \texttt{TypeError}) and \texttt{GET /api/auth-check} (raising a \texttt{ReferenceError}).
+  \item \textbf{Enterprise Simulation Monolith (\texttt{enterprise-demo.js}):} A 2,350-line Node.js e-commerce and authentication application containing a 45-SKU compliance audit, inventory reservation, tax/shipping calculation, and three selectable buried bugs (auth \texttt{ReferenceError}, checkout \texttt{TypeError}, and database timeout error).
+  \item \textbf{Multi-Role Accounts:} Real registered accounts representing Admin (\textit{Vikyath Kumar}), Developers (\textit{Vinay}, \textit{Ashish}), and Tester (\textit{shreesha}).
+\end{itemize}
+
+\section{Experimental Setup}
+Table~\ref{tab:test_env} summarizes the environment used during implementation and verification.
+
+\begin{table}[H]
+  \centering
+  \caption{Test environment}
+  \label{tab:test_env}
+  \small
+  \begin{tabular}{L{3.5cm} L{9.8cm}}
+    \toprule
+    \textbf{Item} & \textbf{Details} \\
+    \midrule
+    Host & Windows workstation running Node.js~v26.13.0 and VS Code~1.150.0 \\
+    Backend & Express + Mongoose + Socket.IO on port~5000; MongoDB Atlas cluster \\
+    Frontend & Vite~v7.3.8 dev server on \texttt{http://127.0.0.1:5173} \\
+    Local AI & \texttt{@xenova/transformers} (\texttt{all-MiniLM-L6-v2}) + Ollama (\texttt{llama3.2:latest} on GPU VRAM) \\
+    Demo Targets & Express Demo App on port~4000 and VS Code preload runner \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Results and Discussions}
+
+\subsection{Semantic Similarity and Frame-Stripping Effect}
+Before framework-frame stripping, two unrelated Express errors (\texttt{GET /api/checkout} \texttt{TypeError} and \texttt{GET /api/auth-check} \texttt{ReferenceError}) shared nine lines of Express \texttt{node\_modules} stack frames, yielding a cosine similarity of \textbf{0.8410} (exceeding the $0.80$ threshold and causing a false duplicate skip). After stripping \texttt{node\_modules} and \texttt{node:internal} frames and comparing the core error messages, cosine similarity dropped to \textbf{0.2859}, cleanly separating the two distinct defects (Table~\ref{tab:sim_results} and Figure~\ref{fig:sim_chart}).
+
+\begin{table}[H]
+  \centering
+  \caption{Cosine similarity between distinct Express errors before and after frame stripping}
+  \label{tab:sim_results}
+  \small
+  \begin{tabular}{L{5.8cm} c c}
+    \toprule
+    \textbf{Comparison Input} & \textbf{Cosine Similarity} & \textbf{Decision (Threshold $0.80$)} \\
+    \midrule
+    Full Express stack trace (with \texttt{node\_modules}) & 0.8410 & Falsely skipped as duplicate \\
+    Stripped application error core & 0.2859 & Correctly treated as distinct \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+      ybar,
+      bar width=28pt,
+      width=9.5cm,
+      height=5.2cm,
+      enlarge x limits=0.45,
+      ymin=0, ymax=1.0,
+      ylabel={Cosine Similarity},
+      symbolic x coords={Full Stack Trace, Stripped App Core},
+      xtick=data,
+      nodes near coords,
+      every node near coord/.append style={font=\scriptsize},
+      ymajorgrids=true,
+      grid style=dashed
+    ]
+      \addplot[fill=gray!45] coordinates {(Full Stack Trace, 0.8410) (Stripped App Core, 0.2859)};
+      \draw[dashed, thick] (rel axis cs:0,0.8) -- (rel axis cs:1,0.8)
+        node[pos=0.5, above, font=\scriptsize]{Threshold = 0.80};
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Cosine similarity of distinct Express errors before and after frame stripping}
+  \label{fig:sim_chart}
+\end{figure}
+
+\subsection{AI Triage Latency and Fallback Behaviour}
+During initial cold-start testing with an unprimed runner and $30\,\text{s}$ timeout, Ollama timed out at $31.07\,\text{s}$ and the deterministic fallback returned valid structured JSON without crashing ingestion. After resetting the Ollama runner, enabling \texttt{keep\_alive: '30m'}, and bounding \texttt{num\_predict}, warm local triage on \texttt{llama3.2:latest} completed in \textbf{3.98\,s}.
+
+\subsection{RBAC, Visibility Isolation, and QA Gate Verification}
+Table~\ref{tab:test_cases} summarizes the observed verification results across authentication, RBAC permissions, per-assignee isolation, QA gate enforcement, and browser UI checks.
+
+\begin{longtable}{L{1.15cm} L{2.3cm} L{4.75cm} L{3.65cm} L{1.2cm}}
+  \caption{Selected verification test cases and observed results} \label{tab:test_cases} \\
+  \toprule
+  \textbf{ID} & \textbf{Module} & \textbf{Scenario} & \textbf{Observed Result} & \textbf{Status} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{ID} & \textbf{Module} & \textbf{Scenario} & \textbf{Observed Result} & \textbf{Status} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  TC-01 & Auth & Register / Login + Show Password toggle & JWT issued (\texttt{200}/\texttt{201}); eye toggle switches field type & Pass \\
+  TC-02 & Projects & Non-Admin \texttt{GET /api/projects} & Projects listed with \texttt{apiKey} stripped & Pass \\
+  TC-03 & Projects & Admin Profile Dashboard key reveal & \texttt{GET /api/projects/\allowbreak admin/keys} reveals/copies key & Pass \\
+  TC-04 & Visibility & \texttt{GET /api/issues/:id} as Admin, Vinay, Ashish, shreesha & Admin: 1, Vinay: 1, Ashish: 0, shreesha: 0 & Pass \\
+  TC-05 & RBAC & Developer attempts to mark own bug \textit{Resolved} & Rejected with HTTP~403 & Pass \\
+  TC-06 & RBAC & Developer or Tester attempts manual reassignment & Rejected with HTTP~403 & Pass \\
+  TC-07 & RBAC & Non-Admin passes manual \texttt{assignee} on \texttt{POST /api/issues} & Rejected with HTTP~403 & Pass \\
+  TC-08 & Auto-Route & Developer moves own bug to \textit{Testing} & HTTP~200; status \textit{Testing}, assignee \textit{shreesha} & Pass \\
+  TC-09 & QA Gate & \textit{AI Verify} on failing test output & HTTP~200; \texttt{autoReopened: true}, moved to \textit{In Progress} (Developer) & Pass \\
+  TC-10 & QA Gate & Manual \textit{Not Solved $\rightarrow$ Dev} click in \textit{Testing} & Moved to \textit{In Progress}, assigned to Developer & Pass \\
+  TC-11 & RBAC & Assigned Tester marks \textit{Testing} bug \textit{Resolved} & HTTP~200; status updated to \textit{Resolved} & Pass \\
+  TC-12 & Admin Delete & Admin deletes \textit{Resolved} bug & \texttt{DELETE /api/issues/:id} returns HTTP~200; removed live & Pass \\
+  TC-13 & VS Code SDK & Run \texttt{enterprise-demo.js} via \texttt{preload-hook.js} & \texttt{TypeError} captured, triaged, assigned to Developer & Pass \\
+  TC-14 & Frontend & Vite production build (\texttt{npm run build}) & Zero errors across 1,670 transformed modules & Pass \\
+\end{longtable}
+
+\subsection{Application Screenshots}
+Figures~\ref{fig:shot_login}--\ref{fig:shot_qa_gate} illustrate key screens of the deployed BugSense AI web application, covering authentication, live Kanban auto-assignment, manual reporting with local AI triage, Admin-scoped SDK key management, and automated QA rejection handling.
+
+\begin{figure}[H]
+  \centering
+  \IfFileExists{screenshot_login.png}{%
+    \setlength{\fboxsep}{2pt}\fbox{\includegraphics[width=0.86\textwidth]{screenshot_login.png}}%
+  }{%
+    \fbox{\parbox[c][4cm][c]{0.86\textwidth}{\centering Login Screen (screenshot\_login.png)}}%
+  }
+  \caption{BugSense AI authentication screen with Sign In / Register tabs and password visibility toggle}
+  \label{fig:shot_login}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \IfFileExists{screenshot_kanban.png}{%
+    \setlength{\fboxsep}{2pt}\fbox{\includegraphics[width=0.90\textwidth]{screenshot_kanban.png}}%
+  }{%
+    \fbox{\parbox[c][4.5cm][c]{0.90\textwidth}{\centering Admin Kanban Board (screenshot\_kanban.png)}}%
+  }
+  \caption{Admin Kanban dashboard showing real-time analytics, live Socket.IO sync, and SDK-Auto defects auto-assigned to Developers}
+  \label{fig:shot_kanban}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \IfFileExists{screenshot_report_modal.png}{%
+    \setlength{\fboxsep}{2pt}\fbox{\includegraphics[width=0.88\textwidth]{screenshot_report_modal.png}}%
+  }{%
+    \fbox{\parbox[c][4.5cm][c]{0.88\textwidth}{\centering Report New Bug Modal (screenshot\_report\_modal.png)}}%
+  }
+  \caption{Report New Bug modal with stack-trace input, AI Auto-Triage trigger, and structured debugging steps}
+  \label{fig:shot_report}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \IfFileExists{screenshot_profile_sdk.png}{%
+    \setlength{\fboxsep}{2pt}\fbox{\includegraphics[width=0.88\textwidth]{screenshot_profile_sdk.png}}%
+  }{%
+    \fbox{\parbox[c][4.5cm][c]{0.88\textwidth}{\centering Admin Profile Dashboard (screenshot\_profile\_sdk.png)}}%
+  }
+  \caption{Admin Profile Dashboard revealing project-scoped SDK API keys for the VS Code extension}
+  \label{fig:shot_profile}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \IfFileExists{screenshot_qa_gate.png}{%
+    \setlength{\fboxsep}{2pt}\fbox{\includegraphics[width=0.90\textwidth]{screenshot_qa_gate.png}}%
+  }{%
+    \fbox{\parbox[c][4.5cm][c]{0.90\textwidth}{\centering QA Verification Gate (screenshot\_qa\_gate.png)}}%
+  }
+  \caption{QA verification gate automatically returning an unresolved Testing ticket back to the assigned Developer}
+  \label{fig:shot_qa_gate}
+\end{figure}
+
+\subsection{Discussion and Limitations}
+The observed results confirm that stripping framework frames makes semantic cosine deduplication reliable across Express routes, local Ollama inference produces structured triage in under $4\,\text{s}$ once loaded in VRAM, and strict backend + Socket.IO room scoping prevents cross-user ticket leakage. Key limitations include:
+\begin{itemize}[leftmargin=1.5em]
+  \item Duplicate detection performs an in-memory scan over project embeddings stored in MongoDB, which scales linearly with issue count rather than using an approximate nearest-neighbour vector index.
+  \item Verification was conducted on a single-workstation development setup rather than a high-concurrency multi-region cluster.
+  \item The VS Code preload capture currently targets Node.js/JavaScript runtimes.
+\end{itemize}
+
+% ============================================================================
+% CHAPTER 5: CONCLUSION AND FUTURE SCOPE
+% ============================================================================
+\chapter{CONCLUSION AND FUTURE SCOPE}
+
+\section{Conclusion}
+BugSense AI demonstrates a practical, privacy-preserving approach to automated bug tracking that unifies IDE runtime capture, local semantic deduplication, local LLM triage, and strict role-based workflow governance on the MERN stack. By combining \texttt{Xenova/\allowbreak all-MiniLM-L6-v2} embeddings with Ollama (\texttt{llama3.2:latest}), authenticated Socket.IO rooms, per-tab \texttt{sessionStorage}, and an enforced QA gate, the platform eliminates duplicate active tickets, keeps sensitive SDK keys restricted to Admins, isolates team members to their assigned defects, and ensures unsolved bugs in \textit{Testing} automatically return to Developers rather than reaching \textit{Resolved}. Table~\ref{tab:obj_outcome} maps each objective from Chapter~1 to its delivered outcome.
+
+\begin{table}[H]
+  \centering
+  \caption{Objectives and how they were addressed}
+  \label{tab:obj_outcome}
+  \small
+  \begin{tabular}{L{1.2cm} L{4.2cm} L{7.9cm}}
+    \toprule
+    \textbf{ID} & \textbf{Objective} & \textbf{Outcome} \\
+    \midrule
+    O1 & MERN backend with JWT \& RBAC & Implemented \texttt{User}, \texttt{Project}, \texttt{Issue} schemas, \texttt{bcryptjs} hashing, \texttt{protect}/\texttt{authorize} middleware, and REST routes. \\
+    O2 & Semantic duplicate detection & Implemented 384-d \texttt{all-MiniLM-L6-v2} embeddings, boilerplate frame stripping, and $>0.80$ cosine threshold. \\
+    O3 & Local Ollama triage \& QA verify & Integrated \texttt{llama3.2:latest} JSON mode with $25\,\text{s}$ timeout and deterministic fallback. \\
+    O4 & SDK \& VS Code extension & Built zero-dependency SDK and packaged \texttt{bugsense-ai-1.0.0.vsix} with \texttt{SecretStorage} key prompt and preload capture. \\
+    O5 & Scoped Kanban, RBAC \& QA gate & Built React console with per-tab \texttt{sessionStorage}, scoped Socket.IO rooms, Admin Profile keys, and QA-fail Dev re-routing. \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Key Contributions}
+\begin{enumerate}[leftmargin=1.5em]
+  \item A boilerplate-aware semantic deduplication pipeline that reduces false similarity between distinct Express route crashes from $0.8410$ to $0.2859$.
+  \item A local-first AI triage and QA verification module using Ollama with deterministic fallbacks.
+  \item An installable VS Code extension with an embedded zero-dependency SDK and encrypted \texttt{SecretStorage} key prompt for live IDE bug demonstrations.
+  \item Strict role-scoped visibility and ownership enforcement across REST endpoints, Socket.IO rooms, and browser tabs, paired with an automated Testing-to-Developer rejection gate.
+\end{enumerate}
+
+\section{Future Scope}
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Vector Database Indexing:} Migrate from in-memory cosine scans to MongoDB Atlas Vector Search for sub-linear retrieval across tens of thousands of historical issues.
+  \item \textbf{Multi-Language SDKs:} Add Python, Java, and Go capture hooks alongside the current Node.js/Express and VS Code preload modules.
+  \item \textbf{Git Commit \& PR Linking:} Automatically correlate incoming stack traces with recent commits and suggest candidate patches.
+  \item \textbf{Automated Test Runner Integration:} Trigger Jest/Pytest suites directly inside the \textit{Testing} stage before allowing \textit{Resolved} transitions.
+\end{itemize}
+
+% ============================================================================
+% REFERENCES
+% ============================================================================
+\clearpage
+\chapter*{REFERENCES}
+\addcontentsline{toc}{chapter}{REFERENCES}
+\markboth{REFERENCES}{REFERENCES}
+
+\begin{enumerate}[label={[\arabic*]}, leftmargin=2.2em]
+  \bibitem{reimers2019} N.~Reimers and I.~Gurevych, ``Sentence-BERT: Sentence embeddings using Siamese BERT-networks,'' in \textit{Proc. Conf. Empirical Methods in Natural Language Processing (EMNLP)}, 2019, pp.~3982--3992.
+  \bibitem{xenova2024} Hugging Face, ``Transformers.js documentation,'' [Online]. Available: \url{https://huggingface.co/docs/transformers.js}
+  \bibitem{ollama2024} Ollama, ``Ollama API and model library documentation,'' [Online]. Available: \url{https://ollama.com/}
+  \bibitem{touvron2024} Meta AI, ``Llama 3.2 model family documentation,'' [Online]. Available: \url{https://ai.meta.com/llama/}
+  \bibitem{sentry2024} Sentry, ``Error monitoring and stack-trace grouping documentation,'' [Online]. Available: \url{https://docs.sentry.io/}
+  \bibitem{atlassian2024} Atlassian, ``Jira Software issue tracking workflows,'' [Online]. Available: \url{https://www.atlassian.com/software/jira}
+  \bibitem{mongodb2024} MongoDB, Inc., ``MongoDB manual,'' [Online]. Available: \url{https://www.mongodb.com/docs/}
+  \bibitem{mongoose2024} Automattic, ``Mongoose ODM documentation,'' [Online]. Available: \url{https://mongoosejs.com/docs/}
+  \bibitem{express2024} OpenJS Foundation, ``Express.js documentation,'' [Online]. Available: \url{https://expressjs.com/}
+  \bibitem{socketio2024} Socket.IO, ``Socket.IO rooms and authentication documentation,'' [Online]. Available: \url{https://socket.io/docs/v4/}
+  \bibitem{react2024} Meta Platforms, Inc., ``React documentation,'' [Online]. Available: \url{https://react.dev/}
+  \bibitem{tailwind2024} Tailwind Labs, ``Tailwind CSS documentation,'' [Online]. Available: \url{https://tailwindcss.com/docs}
+  \bibitem{rfc7519} M.~Jones, J.~Bradley, and N.~Sakimura, ``JSON Web Token (JWT),'' RFC~7519, IETF, May 2015.
+  \bibitem{vscode2024} Microsoft, ``Visual Studio Code Extension API,'' [Online]. Available: \url{https://code.visualstudio.com/api}
+\end{enumerate}
+
+% ============================================================================
+% APPENDICES
+% ============================================================================
+\appendix
+
+\chapter{SETUP AND RUN GUIDE}
+
+\noindent\textbf{Prerequisites.} Node.js ($\ge 18$), MongoDB Atlas URI, Ollama with \texttt{llama3.2:latest} pulled, and Visual Studio Code ($\ge 1.85.0$). Listing~\ref{lst:cmds} lists the commands to start all services, and Listing~\ref{lst:sdk_usage} shows Express SDK integration.
+
+\begin{lstlisting}[caption={Startup and VS Code extension commands},label={lst:cmds}]
+# 1. Start BugSense AI backend (port 5000)
+cd backend
+npm install
+node server.js
+
+# 2. Start React frontend (port 5173)
+cd frontend
+npm install
+npm run dev -- --host 127.0.0.1
+
+# 3. Install VS Code extension
+code --install-extension vscode-extension/bugsense-ai-1.0.0.vsix --force
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Express middleware SDK integration},label={lst:sdk_usage}]
+const express = require('express');
+const { initBugSense } = require('../sdk/bugsense-sdk');
+
+const app = express();
+const bugSense = initBugSense({
+  apiUrl: 'http://localhost:5000',
+  projectApiKey: process.env.BUGSENSE_PROJECT_API_KEY,
+});
+
+app.get('/api/checkout', (req, res) => { /* route logic */ });
+app.use(bugSense.errorHandler);
+\end{lstlisting}
+
+\chapter{SAMPLE ISSUE RECORD}
+
+Listing~\ref{lst:sample_issue} shows an illustrative AI-triaged \texttt{Issue} document produced by \texttt{POST /api/sdk/ingest} (with the 384-dimensional \texttt{embedding} array omitted for readability).
+
+\begin{lstlisting}[caption={Structure of a stored BugSense AI issue record},label={lst:sample_issue}]
+{
+  "_id": "6b2ebdca67156f28c71f47ce",
+  "projectId": "6b2ea95e9deb27ca47942ccd",
+  "title": "Error in finalizeOrderTotals function",
+  "description": "Error reading unitPrice property in CheckoutPipeline.finalizeOrderTotals",
+  "severity": "Medium",
+  "status": "Open",
+  "qaStatus": "Pending",
+  "possibleCause": "Undefined unitPrice property in order data",
+  "debuggingSteps": [
+    "Check order data for missing unitPrice property",
+    "Verify that unitPrice is initialized before total calculation"
+  ],
+  "tags": ["undefined-property", "order-data", "checkout-pipeline"],
+  "source": "SDK-Auto",
+  "assignee": {
+    "name": "Vinay",
+    "role": "Developer"
+  }
+}
+\end{lstlisting}
+
+\chapter{CONFIGURATION REFERENCE}
+
+Table~\ref{tab:config_ref} lists the main environment and VS Code extension configuration variables.
+
+\begin{table}[H]
+  \centering
+  \caption{Main configuration variables}
+  \label{tab:config_ref}
+  \small
+  \begin{tabular}{L{3.4cm} L{5.4cm} L{5.0cm}}
+    \toprule
+    \textbf{Variable} & \textbf{Default} & \textbf{Meaning} \\
+    \midrule
+    \texttt{MONGO\_URI} & Required in \texttt{.env} & MongoDB Atlas connection string \\
+    \texttt{JWT\_SECRET} & Required in \texttt{.env} & Signing secret for JWT tokens \\
+    \texttt{PORT} & \texttt{5000} & Backend HTTP and Socket.IO port \\
+    \texttt{OLLAMA\_URL} & \texttt{http://localhost:11434} & Local Ollama server base URL \\
+    \texttt{OLLAMA\_MODEL} & \texttt{llama3.2:latest} & Local LLM model for triage \& QA \\
+    \texttt{VITE\_API\_URL} & \texttt{http://localhost:5000/api} & Frontend Axios base URL \\
+    \texttt{bugsense.apiUrl} & \texttt{http://localhost:5000} & VS Code extension backend URL \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\end{document}

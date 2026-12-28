@@ -1,0 +1,9 @@
+{
+  "name": "bugsense-sdk",
+  "version": "1.0.0",
+  "private": true,
+  "main": "bugsense-sdk.js",
+  "dependencies": {
+    "axios": "^1.7.9"
+  }
+}
