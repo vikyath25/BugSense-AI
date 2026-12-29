@@ -71,6 +71,14 @@ router.post('/', authorize('Admin'), async (req, res, next) => {
       members: [req.user._id],
     });
 
+    const sanitizedProject = project.toObject();
+    delete sanitizedProject.apiKey;
+
+    const io = req.app.get('io');
+    if (io) {
+      io.emit('project_created', sanitizedProject);
+    }
+
     return res.status(201).json({
       success: true,
       project,

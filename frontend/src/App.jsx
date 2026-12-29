@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { io } from 'socket.io-client';
 import {
   Bug,
   Plus,
@@ -19,6 +20,8 @@ import AnalyticsBar from './components/AnalyticsBar';
 import KanbanBoard from './components/KanbanBoard';
 import CreateBugModal from './components/CreateBugModal';
 import ProfileModal from './components/ProfileModal';
+
+const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000';
 
 const AuthScreen = ({ onAuthSuccess }) => {
   const [mode, setMode] = useState('login');
@@ -378,6 +381,37 @@ const App = () => {
   useEffect(() => {
     fetchProjects();
   }, [fetchProjects]);
+
+  // Listen for newly created projects in real time so Developers & Testers see them immediately
+  useEffect(() => {
+    if (!token) return undefined;
+
+    const socket = io(SOCKET_URL, {
+      auth: { token },
+      transports: ['websocket', 'polling'],
+    });
+
+    const handleProjectCreated = (newProject) => {
+      if (!newProject?._id) return;
+      const sanitized = { ...newProject };
+      delete sanitized.apiKey;
+
+      setProjects((prev) => {
+        if (prev.some((p) => p._id === sanitized._id)) {
+          return prev;
+        }
+        return [sanitized, ...prev];
+      });
+      setSelectedProjectId((prev) => prev || sanitized._id);
+    };
+
+    socket.on('project_created', handleProjectCreated);
+
+    return () => {
+      socket.off('project_created', handleProjectCreated);
+      socket.disconnect();
+    };
+  }, [token]);
 
   // Load issues for the selected project
   useEffect(() => {
