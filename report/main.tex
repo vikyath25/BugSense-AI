@@ -53,25 +53,20 @@
 % Page style for main matter (Chapters, References, Appendices)
 \fancypagestyle{mainstyle}{
   \fancyhf{}
-  \fancyhead[L]{BugSense AI}
-  \fancyhead[R]{\nouppercase{\leftmark}}
+  \fancyhead[R]{BugSense AI}
   \fancyfoot[L]{Dept. of CSE, AJIET}
   \fancyfoot[C]{2026--27}
-  \fancyfoot[R]{\thepage}
+  \fancyfoot[R]{Page \thepage}
   \renewcommand{\headrulewidth}{0.4pt}
   \renewcommand{\footrulewidth}{0.4pt}
 }
 
-% First page of each chapter uses the same running header and footer (matching reference PDF)
+% Front-matter plain style (used by TOC/LOF/LOT chapter* pages: Roman page number center only)
 \fancypagestyle{plain}{
   \fancyhf{}
-  \fancyhead[L]{BugSense AI}
-  \fancyhead[R]{\nouppercase{\leftmark}}
-  \fancyfoot[L]{Dept. of CSE, AJIET}
-  \fancyfoot[C]{2026--27}
-  \fancyfoot[R]{\thepage}
-  \renewcommand{\headrulewidth}{0.4pt}
-  \renewcommand{\footrulewidth}{0.4pt}
+  \fancyfoot[C]{\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\footrulewidth}{0pt}
 }
 
 % Front-matter page style (Roman page number centered at bottom, no header)
@@ -165,7 +160,7 @@
   \end{tabular}\\[16pt]
 
   {\small\bfseries Under the guidance of}\\[3pt]
-  {\small\bfseries \mbox{Mr. VijayKumar Dhudnikar}}\\[2pt]
+  {\small\bfseries \mbox{Mr. Vijaykumar Dudhanikar}}\\[2pt]
   {\small\bfseries Assistant Professor}\\[2pt]
   {\small\bfseries Department of Computer Science and Engineering}\\[12pt]
 
@@ -228,8 +223,8 @@ This is to certify that the Project entitled \textbf{``BugSense AI: Real-Time Se
 \begin{tabular}{@{}p{5.0cm} @{\hspace{0.5cm}} p{5.0cm} @{\hspace{0.5cm}} p{3.8cm}@{}}
   \centering\textbf{Signature of Guide} & \centering\textbf{Signature of Coordinator} & \centering\textbf{Signature of HOD} \tabularnewline[32pt]
   \hrulefill & \hrulefill & \hrulefill \tabularnewline[4pt]
-  \centering\mbox{\textbf{Mr. VijayKumar Dhudnikar}} \newline \textbf{Assistant Professor} \newline \textbf{Dept. of CSE} &
-  \centering\mbox{\textbf{Mr. VijayKumar Dhudnikar}} \newline \textbf{Assistant Professor} \newline \textbf{Dept. of CSE} &
+  \centering\mbox{\textbf{Mr. Vijaykumar Dudhanikar}} \newline \textbf{Assistant Professor} \newline \textbf{Dept. of CSE} &
+  \centering\mbox{\textbf{Mr. Vijaykumar Dudhanikar}} \newline \textbf{Assistant Professor} \newline \textbf{Dept. of CSE} &
   \centering\textbf{Dr. Antony P J} \newline \textbf{Vice Principal} \newline \textbf{Professor \& HOD} \newline \textbf{Dept. of CSE} \newline \textbf{AJIET, Mangaluru} \tabularnewline
 \end{tabular}
 \end{center}
@@ -264,7 +259,7 @@ This is to certify that the Project entitled \textbf{``BugSense AI: Real-Time Se
 \vspace{8pt}
 \onehalfspacing
 \noindent
-We declare that this project report titled \textbf{``BugSense AI: Real-Time Semantic Error Deduplication, Local LLM Triage, and Role-Based Bug Tracking Platform''} submitted in partial fulfillment of the degree of Bachelor of Engineering in \textit{Computer Science and Engineering} is a record of original work carried out by us under the supervision of \textbf{Mr. VijayKumar Dhudnikar, Assistant Professor}, and has not formed the basis for the award of any other degree, in this or any other institution or university. In keeping with the ethical practice in reporting scientific information, due acknowledgements have been made wherever the findings of others have been cited.
+We declare that this project report titled \textbf{``BugSense AI: Real-Time Semantic Error Deduplication, Local LLM Triage, and Role-Based Bug Tracking Platform''} submitted in partial fulfillment of the degree of Bachelor of Engineering in \textit{Computer Science and Engineering} is a record of original work carried out by us under the supervision of \textbf{Mr. Vijaykumar Dudhanikar, Assistant Professor}, and has not formed the basis for the award of any other degree, in this or any other institution or university. In keeping with the ethical practice in reporting scientific information, due acknowledgements have been made wherever the findings of others have been cited.
 
 \vspace{28pt}
 \singlespacing
@@ -292,7 +287,7 @@ We declare that this project report titled \textbf{``BugSense AI: Real-Time Sema
 \vspace{10pt}
 \addcontentsline{toc}{chapter}{ACKNOWLEDGEMENT}
 
-It is our pleasure to express our heartfelt thanks to our Project Guide and Mini Project Coordinator, \textbf{Mr. VijayKumar Dhudnikar, Assistant Professor, Department of Computer Science and Engineering}, for his supervision, guidance, timely reviews, and valuable feedback, which enabled us to understand and develop this project.
+It is our pleasure to express our heartfelt thanks to our Project Guide and Mini Project Coordinator, \textbf{Mr. Vijaykumar Dudhanikar, Assistant Professor, Department of Computer Science and Engineering}, for his supervision, guidance, timely reviews, and valuable feedback, which enabled us to understand and develop this project.
 
 We are indebted to \textbf{Dr. Antony P J, Vice Principal and Head of Department, Computer Science and Engineering}, and \textbf{Dr. Ashok Kumar T, Principal}, for their advice and suggestions at various stages of the work. We also extend our thanks to \textbf{Dr. A.J. Shetty, Hon'ble President of Laxmi Memorial Education Trust\textsuperscript{\textregistered}}, \textbf{Mr. Prashanth Shetty, Vice-President}, and \textbf{Dr. T. Jayaprakash Rao, Campus Director} for providing us with a good learning environment, library and laboratory facilities.
 
@@ -384,6 +379,15 @@ Issues are persisted in MongoDB, broadcast selectively over JWT-authenticated So
 % ============================================================================
 \clearpage
 \pagenumbering{arabic}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyhead[R]{BugSense AI}%
+  \fancyfoot[L]{Dept. of CSE, AJIET}%
+  \fancyfoot[C]{2026--27}%
+  \fancyfoot[R]{Page \thepage}%
+  \renewcommand{\headrulewidth}{0.4pt}%
+  \renewcommand{\footrulewidth}{0.4pt}%
+}
 \pagestyle{mainstyle}
 \onehalfspacing
 
