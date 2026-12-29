@@ -1,5 +1,7 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const Project = require('../models/Project');
+const Issue = require('../models/Issue');
 const { protect, authorize } = require('../middleware/auth');
 
 const router = express.Router();
@@ -92,6 +94,46 @@ router.post('/', authorize('Admin'), async (req, res, next) => {
       });
     }
 
+    return next(error);
+  }
+});
+
+/**
+ * @route   DELETE /api/projects/:id
+ * @desc    Delete a project and all its issues (Admin only) and broadcast via Socket.IO
+ * @access  Private (Admin only)
+ */
+router.delete('/:id', authorize('Admin'), async (req, res, next) => {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid project ID',
+      });
+    }
+
+    const project = await Project.findByIdAndDelete(id);
+    if (!project) {
+      return res.status(404).json({
+        success: false,
+        message: 'Project not found',
+      });
+    }
+
+    await Issue.deleteMany({ projectId: project._id });
+
+    const io = req.app.get('io');
+    if (io) {
+      io.emit('project_deleted', { _id: String(project._id) });
+    }
+
+    return res.status(200).json({
+      success: true,
+      deletedId: String(project._id),
+    });
+  } catch (error) {
     return next(error);
   }
 });

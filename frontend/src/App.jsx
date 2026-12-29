@@ -14,6 +14,7 @@ import {
   AlertCircle,
   Eye,
   EyeOff,
+  Trash2,
 } from 'lucide-react';
 import api from './api';
 import AnalyticsBar from './components/AnalyticsBar';
@@ -333,6 +334,7 @@ const App = () => {
   const [showNewProjectForm, setShowNewProjectForm] = useState(false);
   const [newProjectName, setNewProjectName] = useState('');
   const [creatingProject, setCreatingProject] = useState(false);
+  const [deletingProject, setDeletingProject] = useState(false);
   const [projectError, setProjectError] = useState('');
 
   const isAdmin = user?.role === 'Admin';
@@ -405,10 +407,25 @@ const App = () => {
       setSelectedProjectId((prev) => prev || sanitized._id);
     };
 
+    const handleProjectDeleted = (payload) => {
+      const deletedId = String(payload?._id || '');
+      if (!deletedId) return;
+
+      setProjects((prev) => {
+        const remaining = prev.filter((p) => String(p._id) !== deletedId);
+        setSelectedProjectId((current) =>
+          String(current) === deletedId ? remaining[0]?._id || '' : current
+        );
+        return remaining;
+      });
+    };
+
     socket.on('project_created', handleProjectCreated);
+    socket.on('project_deleted', handleProjectDeleted);
 
     return () => {
       socket.off('project_created', handleProjectCreated);
+      socket.off('project_deleted', handleProjectDeleted);
       socket.disconnect();
     };
   }, [token]);
@@ -481,6 +498,33 @@ const App = () => {
       setProjectError(err.response?.data?.message || 'Failed to create project.');
     } finally {
       setCreatingProject(false);
+    }
+  };
+
+  const handleDeleteProject = async () => {
+    if (!isAdmin || !selectedProjectId || deletingProject) return;
+    const target = projects.find((p) => p._id === selectedProjectId);
+    const label = target?.name ? `"${target.name}"` : 'this project';
+
+    if (!window.confirm(`Delete ${label} and all of its issues? This cannot be undone.`)) {
+      return;
+    }
+
+    setDeletingProject(true);
+    setProjectError('');
+
+    try {
+      await api.delete(`/projects/${selectedProjectId}`);
+      const remaining = projects.filter((p) => p._id !== selectedProjectId);
+      setProjects(remaining);
+      setSelectedProjectId(remaining[0]?._id || '');
+      if (remaining.length === 0) {
+        setIssues([]);
+      }
+    } catch (err) {
+      setProjectError(err.response?.data?.message || 'Failed to delete project.');
+    } finally {
+      setDeletingProject(false);
     }
   };
 
@@ -582,14 +626,32 @@ const App = () => {
             </div>
 
             {isAdmin && (
-              <button
-                type="button"
-                onClick={() => setShowNewProjectForm((prev) => !prev)}
-                className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
-              >
-                <Plus className="h-3.5 w-3.5" />
-                New Project
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={() => setShowNewProjectForm((prev) => !prev)}
+                  className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  New Project
+                </button>
+                {selectedProjectId && (
+                  <button
+                    type="button"
+                    disabled={deletingProject}
+                    onClick={handleDeleteProject}
+                    title="Delete selected project (Admin only)"
+                    className="inline-flex items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 disabled:opacity-50"
+                  >
+                    {deletingProject ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Trash2 className="h-3.5 w-3.5" />
+                    )}
+                    Delete Project
+                  </button>
+                )}
+              </>
             )}
           </div>
 
