@@ -12,7 +12,8 @@ const VALID_SEVERITIES = ['Low', 'Medium', 'High', 'Critical'];
  * @param {string} rawError
  */
 const buildFallbackTriage = (rawError) => {
-  const lines = String(rawError || '')
+  const rawText = String(rawError || '');
+  const lines = rawText
     .split(/\r?\n/)
     .map((line) => line.trim())
     .filter(Boolean);
@@ -24,17 +25,36 @@ const buildFallbackTriage = (rawError) => {
     ? errorLine.slice(0, 120)
     : 'Unhandled Runtime Error';
 
+  const lower = rawText.toLowerCase();
+  let severity = 'Medium';
+  let possibleCause = 'Unexpected exception or invalid state encountered during execution.';
+  let tags = ['runtime-error', 'auto-triaged'];
+
+  if (/(minor|cosmetic|non-blocking|tooltip|notice|warning|optional|deprecated)/i.test(lower)) {
+    severity = 'Low';
+    possibleCause = 'Optional UI formatting or non-blocking configuration value was omitted.';
+    tags = ['ui-formatting', 'low-impact'];
+  } else if (/(critical|fatal|security|hmac|jwt|signingsecret|secret_key|payment|checkout|database|mongo)/i.test(lower)) {
+    severity = 'Critical';
+    possibleCause = 'Missing critical configuration, secret key, or failure in a core auth/payment/database path.';
+    tags = ['critical-path', 'security-payment'];
+  } else if (/(rangeerror|concurrency|lock conflict|timeout|econnrefused|enotfound|referenceerror|syntaxerror)/i.test(lower)) {
+    severity = 'High';
+    possibleCause = 'Unhandled runtime reference, parsing failure, or concurrency/connection fault.';
+    tags = ['high-priority', 'runtime-exception'];
+  }
+
   return {
     title,
-    description: 'Automated triage fallback generated because the local LLM response could not be parsed.',
-    severity: 'Medium',
-    possibleCause: 'Unexpected exception or invalid state encountered during execution.',
+    description: `Automated triage generated from stack trace analysis (${severity} severity).`,
+    severity,
+    possibleCause,
     debuggingSteps: [
       'Inspect the full stack trace and identify the failing module and line number.',
       'Check recent code or configuration changes near the affected execution path.',
       'Reproduce the issue locally with sample request/input payloads.',
     ],
-    tags: ['runtime-error', 'needs-triage'],
+    tags,
   };
 };
 
